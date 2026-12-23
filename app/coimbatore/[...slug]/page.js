@@ -21,6 +21,7 @@ import { resolveJobWork, jobWorkMetadata, jobWorkGraph } from '@/lib/jobWork'
 import { buildMetadata, buildServicePage, resolveGod } from '@/lib/servicePage'
 import { buildGodMetadata, buildGodPage } from '@/lib/godPage'
 import { jsonLdScript } from '@/lib/schema'
+import { withoutPillarOnly } from '@/lib/utils'
 
 const CITY = 'coimbatore'
 
@@ -235,7 +236,7 @@ export default async function Page({ params }) {
         <>
             <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(page.graph)} />
             <ServiceClient
-                content={page.content}
+                content={withoutPillarOnly(page.content)}
                 city={page.city}
                 cityName={page.cityName}
                 cityIndex={page.cityIndex}

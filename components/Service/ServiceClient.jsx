@@ -51,13 +51,28 @@ const ServiceClient = ({ content, city, cityName, cityIndex, pathName, metaTitle
     const displayHeroImage =
         content.landingImage || (place ? pool[cityIndex % pool.length] : content.heroImage)
     const heroRatio = content.landingImage ? (content.landingRatio || 4 / 3) : 4 / 3
-    const displaySecondaryImage = place ? pool[(cityIndex + 1) % pool.length] : content.secondaryImage
+    /*
+     * Pillar-only overrides (Chennai pillar of a category, `place` empty).
+     * Page-by-page fixes go here so the 190+ area copies that share this
+     * template and data entry stay exactly as they are until their own turn.
+     * Every field is optional; anything missing falls back to the shared copy.
+     */
+    const pillar = !place && content.pillarOnly ? content.pillarOnly : null
+    const displaySecondaryImage = place
+        ? pool[(cityIndex + 1) % pool.length]
+        : (pillar?.secondaryImage || content.secondaryImage)
     const displayTitle = cityName
         ? `${content.name} in ${cityName}`
         : city && !city.isPrimary
             ? `${content.name} in ${city.name}`
             : content.title
-    const displaySeoParagraph = place ? localizeText(content.seoParagraph, place, cityIndex) : content.seoParagraph
+    const displaySeoParagraph = place
+        ? localizeText(content.seoParagraph, place, cityIndex)
+        : (pillar?.seoParagraph || content.seoParagraph)
+    const displayWhyCards = pillar?.whyCards || content.whyCards.slice(0, 2)
+    // Balanced sub-service grid: 4 items as 2x2, other counts as rows of three
+    // with the last row centred, so no single card hangs off on its own.
+    const subCount = content.subServices?.length || 0
     
     // Already rotated and localised on the server (see resolveFaqs) so that the
     // rendered text matches the FAQPage markup exactly.
@@ -83,7 +98,7 @@ const ServiceClient = ({ content, city, cityName, cityIndex, pathName, metaTitle
                         <div>
                             <p className="stamp mb-6">
                                 <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
-                                Certified Industrial Hub
+                                {pillar?.stamp || 'Certified Industrial Hub'}
                             </p>
                             <h1 className="display-title text-fg mb-6">
                                 {displayTitle.split(' in ')[0]} <br />
@@ -113,7 +128,13 @@ const ServiceClient = ({ content, city, cityName, cityIndex, pathName, metaTitle
                                 <GoogleRating />
                                 <JustdialBadge />
                                 <span className="hidden sm:block w-px h-8 bg-line" aria-hidden="true" />
-                                {HERO_CREDENTIALS.map((c) => (
+                                {pillar ? (
+                                    <span className="flex items-center gap-x-6 whitespace-nowrap">
+                                        {HERO_CREDENTIALS.map((c) => (
+                                            <span key={c} className="meta-label text-fg-subtle">{c}</span>
+                                        ))}
+                                    </span>
+                                ) : HERO_CREDENTIALS.map((c) => (
                                     <span key={c} className="meta-label text-fg-subtle">{c}</span>
                                 ))}
                             </div>
@@ -169,8 +190,10 @@ const ServiceClient = ({ content, city, cityName, cityIndex, pathName, metaTitle
                                 />
                             </div>
                             <div className="framed absolute -bottom-5 -left-4 xl:-left-8 px-5 py-4 z-20 hidden lg:block">
-                                <p className="meta-label text-fg-subtle mb-1">Technical Reach</p>
-                                <p className="subsection-title text-fg">Fast 24h <span className="text-accent">Response</span></p>
+                                <p className="meta-label text-fg-subtle mb-1">{pillar?.heroBadge?.[0] || 'Technical Reach'}</p>
+                                <p className="subsection-title text-fg">
+                                    {pillar?.heroBadge ? pillar.heroBadge[1] : <>Fast 24h <span className="text-accent">Response</span></>}
+                                </p>
                             </div>
                         </div>
                     </div>
@@ -220,11 +243,23 @@ const ServiceClient = ({ content, city, cityName, cityIndex, pathName, metaTitle
                             </p>
                         </div>
 
-                        <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 list-none p-0">
+                        <ul
+                            className={
+                                !pillar
+                                    ? 'grid sm:grid-cols-2 lg:grid-cols-3 gap-4 list-none p-0'
+                                    : subCount === 4
+                                        ? 'grid sm:grid-cols-2 gap-4 list-none p-0 max-w-4xl mx-auto'
+                                        : 'flex flex-wrap justify-center gap-4 list-none p-0'
+                            }
+                        >
                             {content.subServices.map((sub) => (
                                 <li
                                     key={sub.name}
-                                    className="framed-soft bg-white px-5 py-4 flex items-start gap-3"
+                                    className={`framed-soft bg-white px-5 py-4 flex items-start gap-3${
+                                        pillar && subCount !== 4
+                                            ? ' w-full sm:w-[calc(50%-0.5rem)] lg:w-[calc(33.333%-0.667rem)]'
+                                            : ''
+                                    }`}
                                 >
                                     <CheckCircle className="w-4 h-4 flex-none text-accent mt-1" aria-hidden="true" />
                                     <span>
@@ -252,13 +287,17 @@ const ServiceClient = ({ content, city, cityName, cityIndex, pathName, metaTitle
                     <div className="grid lg:grid-cols-2 gap-20 items-center">
                         <div className="order-2 lg:order-1">
                             <h2 className="section-title text-fg mb-8">
-                                Industrial Grade <br /><span className="text-accent">Precision & Excellence</span>
+                                {pillar?.whyHeading ? (
+                                    <>{pillar.whyHeading[0]} <br /><span className="text-accent">{pillar.whyHeading[1]}</span></>
+                                ) : (
+                                    <>Industrial Grade <br /><span className="text-accent">Precision & Excellence</span></>
+                                )}
                             </h2>
                             <div className="prose prose-slate max-w-none mb-12">
                                 <p className="section-lead" dangerouslySetInnerHTML={{ __html: displaySeoParagraph }} />
                             </div>
                             <div className="grid sm:grid-cols-2 gap-8">
-                                {content.whyCards.slice(0, 2).map((card, i) => {
+                                {displayWhyCards.map((card, i) => {
                                     const WIcon = IconMap[card.icon] || Settings
                                     return (
                                         <div key={i} className="p-8 rounded-2xl sm:rounded-3xl bg-surface-2 border border-line hover:shadow-xl transition-all">
@@ -276,7 +315,7 @@ const ServiceClient = ({ content, city, cityName, cityIndex, pathName, metaTitle
                                     src={displaySecondaryImage}
                                     alt={buildAlt({
                                         metaTitle,
-                                        subject: 'Finished precision metal fabrication sample',
+                                        subject: pillar?.secondaryAlt || 'Finished precision metal fabrication sample',
                                         location: place || 'Chennai',
                                     })}
                                     width={900}
@@ -287,13 +326,60 @@ const ServiceClient = ({ content, city, cityName, cityIndex, pathName, metaTitle
                                 />
                             </div>
                             <div className="absolute -bottom-6 -right-6 bg-cta text-white p-8 rounded-3xl shadow-xl z-20 hidden md:block border-4 border-white">
-                                <p className="text-4xl font-bold leading-none">24</p>
-                                <p className="meta-label mt-1 opacity-80">Hour Delivery</p>
+                                <p className="text-4xl font-bold leading-none">{pillar?.imageBadge?.[0] || '24'}</p>
+                                <p className="meta-label mt-1 opacity-80">{pillar?.imageBadge?.[1] || 'Hour Delivery'}</p>
                             </div>
                         </div>
                     </div>
                 </div>
             </section>
+
+            {/*
+              * Materials and thickness - pillar only, from the same capacity
+              * table as the About page. Each row links to that material's own
+              * page so the pillar passes its weight to the cluster.
+              */}
+            {pillar?.materials && (
+                <section className="section bg-white border-t border-line">
+                    <div className="shell">
+                        <div className="max-w-3xl mb-10">
+                            <p className="eyebrow mb-3">{pillar.materials.eyebrow}</p>
+                            <h2 className="section-title text-fg">
+                                {pillar.materials.heading[0]} <span className="text-accent">{pillar.materials.heading[1]}</span>
+                            </h2>
+                            <p className="section-lead mt-4">{pillar.materials.lead}</p>
+                        </div>
+                        <ul className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4 list-none p-0">
+                            {pillar.materials.rows.map((row) => {
+                                const inner = (
+                                    <>
+                                        <span className="block meta-label text-fg-subtle">{row.material}</span>
+                                        <span className="block text-3xl font-heading font-bold text-fg mt-2">{row.limit}</span>
+                                        <span className="block text-sm text-fg-muted mt-1">{row.note}</span>
+                                        {row.href && (
+                                            <span className="inline-flex items-center gap-1 text-sm font-semibold text-accent mt-3">
+                                                {row.linkText} <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                                            </span>
+                                        )}
+                                    </>
+                                )
+                                return (
+                                    <li key={row.material} className="framed-soft bg-white h-full">
+                                        {row.href ? (
+                                            <Link href={row.href} className="block h-full px-5 py-5 hover:bg-surface-2 transition-colors">
+                                                {inner}
+                                            </Link>
+                                        ) : (
+                                            <div className="px-5 py-5 h-full">{inner}</div>
+                                        )}
+                                    </li>
+                                )
+                            })}
+                        </ul>
+                        <p className="text-sm text-fg-muted mt-6">{pillar.materials.footnote}</p>
+                    </div>
+                </section>
+            )}
 
             {/* Capabilities List */}
             <section className="section bg-surface-2">
@@ -308,8 +394,8 @@ const ServiceClient = ({ content, city, cityName, cityIndex, pathName, metaTitle
                                 </div>
                                 <p className="section-lead text-white/50 max-w-sm">{localizeText(content.capabilityDesc, cityName, cityIndex)}</p>
                             </div>
-                            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-y-10 gap-x-16">
-                                {content.capabilitiesList.map((item, i) => (
+                            <div className={`grid md:grid-cols-2 ${pillar && (pillar.capabilitiesList || content.capabilitiesList).length === 4 ? '' : 'lg:grid-cols-3 '}gap-y-10 gap-x-16`}>
+                                {(pillar?.capabilitiesList || content.capabilitiesList).map((item, i) => (
                                     <div key={i} className="flex items-center gap-6 group">
                                         <div className="w-2 h-10 bg-cta rounded-full group-hover:scale-y-125 transition-transform"></div>
                                         <div>
