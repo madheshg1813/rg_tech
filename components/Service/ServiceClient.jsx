@@ -130,7 +130,7 @@ const ServiceClient = ({ content: baseContent, city, cityName, cityIndex, pathNa
                             <div className="flex flex-wrap items-center gap-x-6 gap-y-4 mt-9 pt-7 border-t border-line">
                                 <GoogleRating />
                                 <JustdialBadge />
-                                <span className="hidden sm:block w-px h-8 bg-line" aria-hidden="true" />
+                                {!pillar && <span className="hidden sm:block w-px h-8 bg-line" aria-hidden="true" />}
                                 {pillar ? (
                                     <span className="flex items-center gap-x-6 whitespace-nowrap">
                                         {HERO_CREDENTIALS.map((c) => (
@@ -217,6 +217,29 @@ const ServiceClient = ({ content: baseContent, city, cityName, cityIndex, pathNa
              * element it stays server-side. The route also decides who gets it -
              * pillar pages only, not the locality pages.
              */}
+            {/* Key facts strip - pillar only. Four checkable facts straight
+                under the hero, so the numbers a buyer compares come first. */}
+            {pillar?.factStrip && (
+                <section className="bg-white border-y border-line">
+                    <div className="shell">
+                        <ul className="grid grid-cols-2 lg:grid-cols-4 list-none p-0 m-0 divide-x divide-line">
+                            {pillar.factStrip.map((f, i) => {
+                                const FIcon = IconMap[f.icon] || Settings
+                                return (
+                                    <li key={f.label} className={`flex items-center gap-3 px-4 sm:px-6 py-5 ${i >= 2 ? 'border-t lg:border-t-0 border-line' : ''}`}>
+                                        <FIcon className="w-6 h-6 flex-none text-accent" aria-hidden="true" />
+                                        <span>
+                                            <span className="block font-heading font-bold text-fg text-base sm:text-lg leading-tight">{f.label}</span>
+                                            <span className="block text-xs sm:text-sm text-fg-muted mt-0.5">{f.sub}</span>
+                                        </span>
+                                    </li>
+                                )
+                            })}
+                        </ul>
+                    </div>
+                </section>
+            )}
+
             {works}
 
             {/*
@@ -235,10 +258,13 @@ const ServiceClient = ({ content: baseContent, city, cityName, cityIndex, pathNa
                 <section className="section bg-white border-t border-line">
                     <div className="shell">
                         <div className="text-center mb-12">
-                            <p className="eyebrow mb-3">{content.name} We Take On</p>
+                            <p className="eyebrow mb-3">{pillar?.subHeading?.eyebrow || `${content.name} We Take On`}</p>
                             <h2 className="section-title text-fg">
-                                Looking for something specific?{' '}
-                                <span className="text-accent">We cut it.</span>
+                                {pillar?.subHeading ? (
+                                    <>{pillar.subHeading.title[0]}{' '}<span className="text-accent">{pillar.subHeading.title[1]}</span></>
+                                ) : (
+                                    <>Looking for something specific?{' '}<span className="text-accent">We cut it.</span></>
+                                )}
                             </h2>
                             <p className="section-lead mt-4 max-w-2xl mx-auto">
                                 If your job is not on this list, send it anyway - most of
@@ -417,9 +443,13 @@ const ServiceClient = ({ content: baseContent, city, cityName, cityIndex, pathNa
             <section className="section bg-white">
                 <div className="shell">
                     <div className="text-center mb-20">
-                        <p className="eyebrow mb-4">Quality Assurance</p>
-                        <h3 className="section-title text-fg">Execution <span className="text-accent">Workflow</span></h3>
-                        <p className="section-lead mt-4 opacity-80">Precision and discipline from blueprint to finished part.</p>
+                        <p className="eyebrow mb-4">{pillar?.process?.eyebrow || 'Quality Assurance'}</p>
+                        {pillar?.process ? (
+                            <h2 className="section-title text-fg">{pillar.process.title[0]} <span className="text-accent">{pillar.process.title[1]}</span></h2>
+                        ) : (
+                            <h3 className="section-title text-fg">Execution <span className="text-accent">Workflow</span></h3>
+                        )}
+                        <p className="section-lead mt-4 opacity-80">{pillar?.process?.lead || 'Precision and discipline from blueprint to finished part.'}</p>
                     </div>
                     <div className={`grid md:grid-cols-2 lg:grid-cols-${(content.processSteps.length === 4 || content.processSteps.length === 8) ? '4' : '3'} gap-10`}>
                         {content.processSteps.map((s, i) => (
@@ -484,11 +514,25 @@ const ServiceClient = ({ content: baseContent, city, cityName, cityIndex, pathNa
             <section className="section on-dark surface-dark relative overflow-hidden">
                 <div className="shell relative z-10 text-center">
                     <h3 className="section-title text-white mb-10">
-                        Ready to Start Your <span className="text-accent">Industrial Project?</span>
+                        {pillar?.cta ? (
+                            <>{pillar.cta.title[0]} <span className="text-accent">{pillar.cta.title[1]}</span></>
+                        ) : (
+                            <>Ready to Start Your <span className="text-accent">Industrial Project?</span></>
+                        )}
                     </h3>
                     <p className="section-lead text-white/60 mb-12 max-w-2xl mx-auto">
-                        Engineer-verified quotes and DFM analysis available within 24 business hours.
+                        {pillar?.cta?.lead || 'Engineer-verified quotes and DFM analysis available within 24 business hours.'}
                     </p>
+                    {pillar?.cta && content.checklist?.length > 0 && (
+                        <ul className="flex flex-wrap justify-center gap-3 list-none p-0 mb-12 max-w-4xl mx-auto">
+                            {content.checklist.map((item) => (
+                                <li key={item} className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm text-white/80">
+                                    <CheckCircle className="w-4 h-4 text-accent flex-none" aria-hidden="true" />
+                                    {item}
+                                </li>
+                            ))}
+                        </ul>
+                    )}
                     <div className="flex flex-col sm:flex-row items-center justify-center gap-6">
                         <Link href="/contact" className="btn btn-primary btn-lg">
                             Get Quote Now
