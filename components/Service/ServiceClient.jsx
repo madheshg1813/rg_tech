@@ -26,15 +26,25 @@ const IconMap = {
     Factory, Cpu, Building2, Paintbrush, Truck, Send
 }
 
-const ServiceClient = ({ content, city, cityName, cityIndex, pathName, metaTitle, faqs, works, articles }) => {
-    const Icon = IconMap[content.mainIcon] || Settings;
-    const serviceKey = content.slug.split('/').pop()
-    const pool = SERVICE_IMAGE_POOLS[serviceKey] || SERVICE_IMAGE_POOLS['laser-cutting-services']
-
+const ServiceClient = ({ content: baseContent, city, cityName, cityIndex, pathName, metaTitle, faqs, works, articles }) => {
     // On a locality page the locality is the place; on a non-Chennai pillar the
     // city itself is. Chennai's pillar keeps its original hand-written copy so
     // the existing indexed pages are unchanged.
     const place = cityName || (city && !city.isPrimary ? city.name : null)
+
+    /*
+     * Pillar-only overrides (Chennai pillar of a category, `place` empty).
+     * Page-by-page fixes go here so the 190+ area copies that share this
+     * template and data entry stay exactly as they are until their own turn.
+     * Every field is optional; anything missing falls back to the shared copy.
+     * `overrides` replaces shared fields of the same name (heroDesc,
+     * capabilityDesc, capabilitiesList, processSteps) on the pillar only.
+     */
+    const pillar = !place && baseContent.pillarOnly ? baseContent.pillarOnly : null
+    const content = pillar?.overrides ? { ...baseContent, ...pillar.overrides } : baseContent
+    const Icon = IconMap[content.mainIcon] || Settings;
+    const serviceKey = content.slug.split('/').pop()
+    const pool = SERVICE_IMAGE_POOLS[serviceKey] || SERVICE_IMAGE_POOLS['laser-cutting-services']
 
     /*
      * Hero image: the category's own landing photograph, on the pillar AND on
@@ -51,13 +61,6 @@ const ServiceClient = ({ content, city, cityName, cityIndex, pathName, metaTitle
     const displayHeroImage =
         content.landingImage || (place ? pool[cityIndex % pool.length] : content.heroImage)
     const heroRatio = content.landingImage ? (content.landingRatio || 4 / 3) : 4 / 3
-    /*
-     * Pillar-only overrides (Chennai pillar of a category, `place` empty).
-     * Page-by-page fixes go here so the 190+ area copies that share this
-     * template and data entry stay exactly as they are until their own turn.
-     * Every field is optional; anything missing falls back to the shared copy.
-     */
-    const pillar = !place && content.pillarOnly ? content.pillarOnly : null
     const displaySecondaryImage = place
         ? pool[(cityIndex + 1) % pool.length]
         : (pillar?.secondaryImage || content.secondaryImage)
