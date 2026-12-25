@@ -405,7 +405,14 @@ const ServiceClient = ({ content: baseContent, city, cityName, cityIndex, pathNa
                                 )
                             })}
                         </ul>
-                        <p className="text-sm text-fg-muted mt-6">{pillar.materials.footnote}</p>
+                        <p className="text-sm text-fg-muted mt-6">
+                            {pillar.materials.footnote}
+                            {pillar.materials.footnoteLinks?.map((l) => (
+                                <Link key={l.href} href={l.href} className="ml-3 font-semibold text-accent hover:underline whitespace-nowrap">
+                                    {l.text} →
+                                </Link>
+                            ))}
+                        </p>
                     </div>
                 </section>
             )}

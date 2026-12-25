@@ -3,7 +3,7 @@ import Image from 'next/image'
 import {
     Package, FileText, Layers, Clock, Ruler, Receipt,
     Factory, Wrench, Cpu, Building2, Settings, Wind, Paintbrush, Home,
-    ArrowRight, MessageCircle, Phone, Plus, MapPin, ChevronRight,
+    CheckCircle, ArrowRight, MessageCircle, Phone, Plus, MapPin, ChevronRight,
 } from 'lucide-react'
 import { JOB_WORK, jobWorkCopy, jobWorkUrl, categoryHub } from '@/lib/jobWork'
 import { CITIES } from '@/lib/cities'
@@ -37,6 +37,9 @@ export default function JobWorkPage({ city, works, articles }) {
     const j = JOB_WORK
     const hub = categoryHub(city.slug)
     const otherCities = Object.values(CITIES).filter((c) => c.slug !== city.slug)
+    // Day 3 page fix (2026-12-24/25): Chennai only, so the three other city
+    // copies stay as they are until their own turn.
+    const fix = city.isPrimary ? j.chennaiFix : null
 
     return (
         <div className="bg-white">
@@ -71,10 +74,20 @@ export default function JobWorkPage({ city, works, articles }) {
                             <div className="flex flex-wrap items-center gap-x-6 gap-y-4 mt-9 pt-7 border-t border-line">
                                 <GoogleRating />
                                 <JustdialBadge />
-                                <span className="hidden sm:block w-px h-8 bg-line" aria-hidden="true" />
-                                {HERO_CREDENTIALS.map((c) => (
-                                    <span key={c} className="meta-label text-fg-subtle">{c}</span>
-                                ))}
+                                {fix ? (
+                                    <span className="flex items-center gap-x-6 whitespace-nowrap">
+                                        {HERO_CREDENTIALS.map((c) => (
+                                            <span key={c} className="meta-label text-fg-subtle">{c}</span>
+                                        ))}
+                                    </span>
+                                ) : (
+                                    <>
+                                        <span className="hidden sm:block w-px h-8 bg-line" aria-hidden="true" />
+                                        {HERO_CREDENTIALS.map((c) => (
+                                            <span key={c} className="meta-label text-fg-subtle">{c}</span>
+                                        ))}
+                                    </>
+                                )}
                             </div>
                         </div>
 
@@ -103,6 +116,28 @@ export default function JobWorkPage({ city, works, articles }) {
                     </div>
                 </div>
             </section>
+
+            {/* ── Key facts (Chennai) ───────────────────────────────────────── */}
+            {fix?.factStrip && (
+                <section className="bg-white border-y border-line">
+                    <div className="shell">
+                        <ul className="grid grid-cols-2 lg:grid-cols-4 list-none p-0 m-0 divide-x divide-line">
+                            {fix.factStrip.map((f, i) => {
+                                const FIcon = IconMap[f.icon] || Settings
+                                return (
+                                    <li key={f.label} className={`flex items-center gap-3 px-4 sm:px-6 py-5 ${i >= 2 ? 'border-t lg:border-t-0 border-line' : ''}`}>
+                                        <FIcon className="w-6 h-6 flex-none text-accent" aria-hidden="true" />
+                                        <span>
+                                            <span className="block font-heading font-bold text-fg text-base sm:text-lg leading-tight">{f.label}</span>
+                                            <span className="block text-xs sm:text-sm text-fg-muted mt-0.5">{f.sub}</span>
+                                        </span>
+                                    </li>
+                                )
+                            })}
+                        </ul>
+                    </div>
+                </section>
+            )}
 
             {/* ── Our works ────────────────────────────────────────────────── */}
             {works}
@@ -278,13 +313,27 @@ export default function JobWorkPage({ city, works, articles }) {
             <section className="section on-dark py-16 md: surface-dark relative overflow-hidden">
                 <div className="shell max-w-4xl relative z-10 text-center">
                     <h2 className="section-title text-white mb-6">
-                        Have a drawing ready?{' '}
-                        <span className="text-accent">Send it across.</span>
+                        {fix ? (
+                            <>Get a job work quote{' '}<span className="text-accent">in {city.name}</span></>
+                        ) : (
+                            <>Have a drawing ready?{' '}<span className="text-accent">Send it across.</span></>
+                        )}
                     </h2>
                     <p className="section-lead text-white/60 mb-10 max-w-2xl mx-auto">
-                        Itemised, engineer-verified pricing within 24 business hours - one
-                        piece or a production run.
+                        {fix
+                            ? 'Send the drawing with these details and an itemised quote comes back within 24 business hours - one piece or a production run.'
+                            : 'Itemised, engineer-verified pricing within 24 business hours - one piece or a production run.'}
                     </p>
+                    {fix?.quoteChecklist && (
+                        <ul className="flex flex-wrap justify-center gap-3 list-none p-0 mb-10">
+                            {fix.quoteChecklist.map((item) => (
+                                <li key={item} className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm text-white/80">
+                                    <CheckCircle className="w-4 h-4 text-accent flex-none" aria-hidden="true" />
+                                    {item}
+                                </li>
+                            ))}
+                        </ul>
+                    )}
                     <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
                         <a href="https://wa.me/916380736439" className="btn btn-whatsapp btn-lg w-full sm:w-auto">
                             <MessageCircle className="w-5 h-5" /> WhatsApp Now
