@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { MapPin } from 'lucide-react'
 import { serviceUrl, publishedLocalities } from '@/lib/cities'
+import ServiceAreaDirectory from '@/components/Service/ServiceAreaDirectory'
 
 /**
  * "Serving All Areas in {city.name}" - the locality mesh for a service.
@@ -26,8 +27,9 @@ import { serviceUrl, publishedLocalities } from '@/lib/cities'
  * @param {string}  serviceName  e.g. 'Steel Gates'
  * @param {string}  serviceKey   e.g. 'steel-gates'
  * @param {string} [cityName]    current locality, undefined on the pillar page
+ * @param {object} [directory]   pillarOnly.areas copy; switches to the zoned layout
  */
-export default function ServiceAreas({ city, serviceName, serviceKey, cityName }) {
+export default function ServiceAreas({ city, serviceName, serviceKey, cityName, directory }) {
     if (!city) return null
     const current = cityName ? cityName.toLowerCase() : null
     const pillarHref = serviceUrl(city.slug, serviceKey)
@@ -36,6 +38,10 @@ export default function ServiceAreas({ city, serviceName, serviceKey, cityName }
     // users and crawlers to a 404.
     const areas = publishedLocalities(city.slug)
     if (!areas.length) return null
+
+    if (directory && !cityName) {
+        return <ServiceAreaDirectory city={city} serviceKey={serviceKey} areas={areas} copy={directory} />
+    }
 
     return (
         <section className="py-14 bg-white border-t border-line">

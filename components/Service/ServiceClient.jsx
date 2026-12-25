@@ -512,6 +512,7 @@ const ServiceClient = ({ content: baseContent, city, cityName, cityIndex, pathNa
                 serviceName={content.name}
                 serviceKey={content.slug.split('/').pop()}
                 cityName={cityName}
+                directory={pillar?.areas}
             />
 
             {/* Google Business Profile */}
