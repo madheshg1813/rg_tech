@@ -1,72 +1,76 @@
 import Link from 'next/link'
-import { Clock, MapPin, MessageCircle, Truck } from 'lucide-react'
+import { MapPin } from 'lucide-react'
 import { serviceUrl } from '@/lib/cities'
 import { groupByZone } from '@/lib/chennaiZones'
+import AreaPanel from '@/components/Service/AreaPanel'
 
-const ICONS = { Clock, MapPin, Truck }
+const LINK =
+    'inline-block py-1.5 sm:py-1 text-sm text-fg-muted underline decoration-line-strong underline-offset-4 hover:text-accent-ink hover:decoration-accent-ink transition-colors'
 
 /**
- * Chennai pillar version of the locality mesh: the same links as ServiceAreas,
- * grouped by part of the city so a reader can find their own area, beside the
- * facts that matter to someone choosing a nearby workshop.
+ * The locality links of one service in one city. Chennai's long list is grouped
+ * by part of the city; the other cities publish far fewer areas, so theirs is a
+ * plain ruled list in columns.
  *
- * Opt in per page with `pillarOnly.areas` in lib/data.js. Every locality stays
- * a plain server-rendered link: nothing is collapsed or hidden.
+ * Every locality stays a server-rendered link: nothing is collapsed or hidden.
+ * The page you are on is shown as text marked aria-current, not as a link.
  */
-export default function ServiceAreaDirectory({ city, serviceKey, areas, copy }) {
-    return (
-        <section className="section bg-white border-t border-line">
-            <div className="shell">
-                <div className="grid lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] gap-10 lg:gap-16 items-start">
-                    <div className="lg:sticky lg:top-32">
-                        <p className="eyebrow mb-3">{copy.eyebrow}</p>
-                        <h2 className="section-title text-fg">
-                            {copy.title[0]} <span className="text-accent">{copy.title[1]}</span>
-                        </h2>
-                        <p className="section-lead mt-4">{copy.lead}</p>
-                        <ul className="list-none p-0 mt-6 space-y-4">
-                            {copy.facts.map((fact) => {
-                                const Icon = ICONS[fact.icon] || MapPin
-                                return (
-                                    <li key={fact.label} className="flex items-start gap-3">
-                                        <Icon className="w-5 h-5 flex-none text-accent mt-0.5" aria-hidden="true" />
-                                        <span>
-                                            <span className="block font-heading font-bold text-fg text-base">{fact.label}</span>
-                                            <span className="block text-sm text-fg-muted">{fact.sub}</span>
-                                        </span>
-                                    </li>
-                                )
-                            })}
-                        </ul>
-                        <a href={copy.cta.href} className="btn btn-whatsapp mt-8">
-                            <MessageCircle className="w-4 h-4" aria-hidden="true" /> {copy.cta.label}
-                        </a>
-                    </div>
+export default function ServiceAreaDirectory({ city, serviceKey, areas, copy, cityName, pillarLabel }) {
+    const current = cityName ? cityName.toLowerCase() : null
 
-                    <div className="border-b border-line">
-                        {groupByZone(areas).map((zone) => (
-                            <div
-                                key={zone.name}
-                                className="border-t border-line py-5 grid sm:grid-cols-[11rem_minmax(0,1fr)] gap-x-6 gap-y-2"
-                            >
-                                <h3 className="font-heading font-bold text-base text-fg sm:py-1">{zone.name}</h3>
-                                <ul className="flex flex-wrap gap-x-5 list-none p-0">
-                                    {zone.localities.map((locality) => (
-                                        <li key={locality}>
-                                            <Link
-                                                href={serviceUrl(city.slug, serviceKey, locality)}
-                                                className="inline-block py-1.5 sm:py-1 text-sm text-fg-muted underline decoration-line-strong underline-offset-4 hover:text-accent-ink hover:decoration-accent-ink transition-colors"
-                                            >
-                                                {locality}
-                                            </Link>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
-                        ))}
-                    </div>
+    const item = (locality) =>
+        locality.toLowerCase() === current ? (
+            <span
+                aria-current="page"
+                className="inline-flex items-center gap-1 py-1.5 sm:py-1 text-sm font-bold text-fg"
+            >
+                <MapPin className="w-3.5 h-3.5 text-accent flex-none" aria-hidden="true" />
+                {locality}
+            </span>
+        ) : (
+            <Link href={serviceUrl(city.slug, serviceKey, locality)} className={LINK}>
+                {locality}
+            </Link>
+        )
+
+    return (
+        <AreaPanel copy={copy}>
+            {city.isPrimary ? (
+                <div className="border-b border-line">
+                    {groupByZone(areas).map((zone) => (
+                        <div
+                            key={zone.name}
+                            className="border-t border-line py-5 grid sm:grid-cols-[11rem_minmax(0,1fr)] gap-x-6 gap-y-2"
+                        >
+                            <h3 className="font-heading font-bold text-base text-fg sm:py-1">{zone.name}</h3>
+                            <ul className="flex flex-wrap gap-x-5 list-none p-0">
+                                {zone.localities.map((locality) => (
+                                    <li key={locality}>{item(locality)}</li>
+                                ))}
+                            </ul>
+                        </div>
+                    ))}
                 </div>
-            </div>
-        </section>
+            ) : (
+                <ul className="grid grid-cols-2 md:grid-cols-3 gap-x-6 list-none p-0">
+                    {areas.map((locality) => (
+                        <li key={locality} className="border-t border-line py-1.5 min-w-0 break-words">
+                            {item(locality)}
+                        </li>
+                    ))}
+                </ul>
+            )}
+
+            {cityName && (
+                <p className="mt-6">
+                    <Link
+                        href={serviceUrl(city.slug, serviceKey)}
+                        className="text-accent font-bold text-sm hover:underline"
+                    >
+                        ← {pillarLabel} in {city.name}
+                    </Link>
+                </p>
+            )}
+        </AreaPanel>
     )
 }

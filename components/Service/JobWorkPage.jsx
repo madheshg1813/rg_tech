@@ -3,10 +3,11 @@ import Image from 'next/image'
 import {
     Package, FileText, Layers, Clock, Ruler, Receipt,
     Factory, Wrench, Cpu, Building2, Settings, Wind, Paintbrush, Home,
-    CheckCircle, ArrowRight, MessageCircle, Phone, Plus, MapPin, ChevronRight,
+    CheckCircle, ArrowRight, MessageCircle, Phone, Plus, ChevronRight,
 } from 'lucide-react'
 import { JOB_WORK, jobWorkCopy, jobWorkUrl, categoryHub } from '@/lib/jobWork'
 import { CITIES } from '@/lib/cities'
+import CityDirectory from '@/components/Service/CityDirectory'
 import GoogleRating from '@/components/GoogleRating'
 import JustdialBadge from '@/components/JustdialBadge'
 
@@ -287,24 +288,7 @@ export default function JobWorkPage({ city, works, articles }) {
             </section>
 
             {/* ── Other cities ─────────────────────────────────────────────── */}
-            <section className="py-12 md:py-14 bg-white border-t border-line">
-                <div className="shell max-w-5xl text-center">
-                    <p className="eyebrow mb-4">Also Serving</p>
-                    <ul className="flex flex-wrap justify-center gap-3 list-none p-0">
-                        {otherCities.map((c) => (
-                            <li key={c.slug}>
-                                <Link
-                                    href={jobWorkUrl(c.slug)}
-                                    className="inline-flex items-center gap-2 framed-soft bg-surface-2 px-4 py-2.5 text-sm font-medium text-fg-muted hover:bg-white hover:border-accent-ink/40 hover:text-fg transition-colors"
-                                >
-                                    <MapPin className="w-3.5 h-3.5 text-accent" />
-                                    Job work in {c.name}
-                                </Link>
-                            </li>
-                        ))}
-                    </ul>
-                </div>
-            </section>
+            <CityDirectory city={city} cities={otherCities} label="Laser cutting job work" urlFor={jobWorkUrl} />
 
             {/* ── Related reading ──────────────────────────────────────────── */}
             {articles}

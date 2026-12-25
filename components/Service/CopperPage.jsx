@@ -2,11 +2,12 @@ import Link from 'next/link'
 import Image from 'next/image'
 import {
     Zap, Flame, Layers, Ruler, Coins, Clock, Send, FileText, Truck,
-    ArrowRight, MessageCircle, Phone, Check, Plus, MapPin,
+    ArrowRight, MessageCircle, Phone, Check, Plus,
 } from 'lucide-react'
 import { COPPER, copperCopy, copperUrl } from '@/lib/copper'
 import { otherMaterials } from '@/lib/materialPillars'
 import { CITIES } from '@/lib/cities'
+import CityDirectory from '@/components/Service/CityDirectory'
 import GoogleRating from '@/components/GoogleRating'
 import JustdialBadge from '@/components/JustdialBadge'
 
@@ -334,24 +335,7 @@ export default function CopperPage({ city, works, articles }) {
                 link anywhere in the served HTML: this category has no locality
                 pages to link up from, the header mega-menu only renders while it
                 is open, and the footer carries the Chennai URL only. */}
-            <section className="py-14 bg-white border-t border-line">
-                <div className="shell max-w-5xl text-center">
-                    <p className="eyebrow mb-4">Also Serving</p>
-                    <ul className="flex flex-wrap justify-center gap-3 list-none p-0">
-                        {OTHER_CITIES.filter((o) => o.slug !== city.slug).map((o) => (
-                            <li key={o.slug}>
-                                <Link
-                                    href={copperUrl(o.slug)}
-                                    className="inline-flex items-center gap-2 framed-soft bg-surface-2 px-4 py-2.5 text-sm font-medium text-fg-muted hover:bg-white hover:border-accent-ink/40 hover:text-fg transition-colors"
-                                >
-                                    <MapPin className="w-3.5 h-3.5 text-accent" />
-                                    Copper laser cutting in {o.name}
-                                </Link>
-                            </li>
-                        ))}
-                    </ul>
-                </div>
-            </section>
+            <CityDirectory city={city} cities={OTHER_CITIES.filter((c) => c.slug !== city.slug)} label="Copper laser cutting" urlFor={copperUrl} />
 
             {/* ── 8. Related articles ─────────────────────────────────────── */}
             {articles}

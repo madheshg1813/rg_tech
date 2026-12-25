@@ -11,6 +11,7 @@ import {
 } from '@/lib/nameEngraving'
 import { getCity } from '@/lib/cities'
 import { cld, cldSize } from '@/lib/cloudinary'
+import CityDirectory from '@/components/Service/CityDirectory'
 import GoogleRating from '@/components/GoogleRating'
 import JustdialBadge from '@/components/JustdialBadge'
 
@@ -607,26 +608,7 @@ export default function NameEngravingPage({ city }) {
                 what links the city pages to one another. Built from
                 liveNameEngravingCities(), so an unreleased city is never
                 linked. */}
-            {otherCities.length > 0 && (
-                <section className="py-14 bg-white border-t border-line">
-                    <div className="shell max-w-5xl text-center">
-                        <p className="eyebrow mb-4">Also Serving</p>
-                        <ul className="flex flex-wrap justify-center gap-3 list-none p-0">
-                            {otherCities.map((c) => (
-                                <li key={c.slug}>
-                                    <Link
-                                        href={nameEngravingUrl(c.slug)}
-                                        className="inline-flex items-center gap-2 framed-soft bg-surface-2 px-4 py-2.5 text-sm font-medium text-fg-muted hover:bg-white hover:border-accent-ink/40 hover:text-fg transition-colors"
-                                    >
-                                        <MapPin className="w-3.5 h-3.5 text-accent" />
-                                        Name engraving in {c.name}
-                                    </Link>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-                </section>
-            )}
+            <CityDirectory city={city} cities={otherCities.filter((c) => c.slug !== city.slug)} label="Name engraving" urlFor={nameEngravingUrl} />
 
             {/* ── 12. Closing CTA ─────────────────────────────────────────── */}
             <section className="section on-dark surface-dark relative overflow-hidden">
