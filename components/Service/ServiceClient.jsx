@@ -13,6 +13,7 @@ import GoogleBusinessCard from '@/components/GoogleBusinessCard'
 import GoogleRating from '@/components/GoogleRating'
 import JustdialBadge from '@/components/JustdialBadge'
 import ServiceAreas from '@/components/Service/ServiceAreas'
+import { MaterialGuide, PriceFactors } from '@/components/Service/PillarSections'
 
 // Matches the home hero. The ISO credential is confirmed and carried by the
 // standards ribbon instead of here, so these two stay on one line without
@@ -43,6 +44,12 @@ const ServiceClient = ({ content: baseContent, city, cityName, cityIndex, pathNa
     const pillar = !place && baseContent.pillarOnly ? baseContent.pillarOnly : null
     const content = pillar?.overrides ? { ...baseContent, ...pillar.overrides } : baseContent
     const Icon = IconMap[content.mainIcon] || Settings;
+    // h2 > h3 with no skipped level. Opt-in per pillar, so pages already
+    // approved keep the markup they went live with.
+    const SectionTag = pillar?.semanticHeadings ? 'h2' : 'h3'
+    // Two cards per row on a phone instead of one long stack. Opt-in too.
+    const compact = Boolean(pillar?.compactMobile)
+    const CardTag = pillar?.semanticHeadings ? 'h3' : 'h4'
     const serviceKey = content.slug.split('/').pop()
     const pool = SERVICE_IMAGE_POOLS[serviceKey] || SERVICE_IMAGE_POOLS['laser-cutting-services']
 
@@ -267,8 +274,8 @@ const ServiceClient = ({ content: baseContent, city, cityName, cityIndex, pathNa
                                 )}
                             </h2>
                             <p className="section-lead mt-4 max-w-2xl mx-auto">
-                                If your job is not on this list, send it anyway - most of
-                                what we cut started as a drawing nobody else would quote.
+                                {pillar?.subHeading?.lead ||
+                                    'If your job is not on this list, send it anyway - most of what we cut started as a drawing nobody else would quote.'}
                             </p>
                         </div>
 
@@ -303,7 +310,7 @@ const ServiceClient = ({ content: baseContent, city, cityName, cityIndex, pathNa
 
                         <div className="text-center mt-12">
                             <a href="https://wa.me/916380736439" className="btn btn-whatsapp">
-                                <MessageCircle className="w-4 h-4" /> Send your drawing
+                                <MessageCircle className="w-4 h-4" /> {pillar?.subHeading?.cta || 'Send your drawing'}
                             </a>
                         </div>
                     </div>
@@ -325,13 +332,13 @@ const ServiceClient = ({ content: baseContent, city, cityName, cityIndex, pathNa
                             <div className="prose prose-slate max-w-none mb-12">
                                 <p className="section-lead" dangerouslySetInnerHTML={{ __html: displaySeoParagraph }} />
                             </div>
-                            <div className="grid sm:grid-cols-2 gap-8">
+                            <div className={compact ? 'grid grid-cols-2 gap-3 sm:gap-6' : 'grid sm:grid-cols-2 gap-8'}>
                                 {displayWhyCards.map((card, i) => {
                                     const WIcon = IconMap[card.icon] || Settings
                                     return (
-                                        <div key={i} className="p-8 rounded-2xl sm:rounded-3xl bg-surface-2 border border-line hover:shadow-xl transition-all">
-                                            <WIcon className="w-8 h-8 text-accent mb-6" />
-                                            <h4 className="card-title text-fg mb-3">{card.title}</h4>
+                                        <div key={i} className={`${compact ? 'p-4 sm:p-7' : 'p-8'} rounded-2xl sm:rounded-3xl bg-surface-2 border border-line hover:shadow-xl transition-all`}>
+                                            <WIcon className={`w-8 h-8 text-accent ${compact ? 'mb-3 sm:mb-6' : 'mb-6'}`} />
+                                            <CardTag className="card-title text-fg mb-3">{card.title}</CardTag>
                                             <p className="text-sm text-fg-muted font-medium leading-relaxed">{localizeText(card.desc, cityName, cityIndex)}</p>
                                         </div>
                                     )
@@ -417,6 +424,8 @@ const ServiceClient = ({ content: baseContent, city, cityName, cityIndex, pathNa
                 </section>
             )}
 
+            {pillar?.guide && <MaterialGuide guide={pillar.guide} />}
+
             {/* Capabilities List */}
             <section className="section bg-surface-2">
                 <div className="shell">
@@ -425,18 +434,21 @@ const ServiceClient = ({ content: baseContent, city, cityName, cityIndex, pathNa
                         <div className="relative z-10">
                             <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-8">
                                 <div>
-                                    <p className="eyebrow mb-4">Technical Benchmarks</p>
-                                    <h3 className="section-title text-white">Machine <span className="text-accent">Capabilities</span></h3>
+                                    <p className="eyebrow mb-4">{pillar?.capabilityHeading?.eyebrow || 'Technical Benchmarks'}</p>
+                                    <SectionTag className="section-title text-white">
+                                        {pillar?.capabilityHeading?.title[0] || 'Machine'}{' '}
+                                        <span className="text-accent">{pillar?.capabilityHeading?.title[1] || 'Capabilities'}</span>
+                                    </SectionTag>
                                 </div>
                                 <p className="section-lead text-white/50 max-w-sm">{localizeText(content.capabilityDesc, cityName, cityIndex)}</p>
                             </div>
-                            <div className={`grid md:grid-cols-2 ${pillar && (pillar.capabilitiesList || content.capabilitiesList).length === 4 ? '' : 'lg:grid-cols-3 '}gap-y-10 gap-x-16`}>
+                            <div className={`grid ${compact ? 'grid-cols-2 max-md:gap-x-4 max-md:gap-y-6 ' : ''}md:grid-cols-2 ${pillar && (pillar.capabilitiesList || content.capabilitiesList).length === 4 ? '' : 'lg:grid-cols-3 '}gap-y-10 gap-x-16`}>
                                 {(pillar?.capabilitiesList || content.capabilitiesList).map((item, i) => (
-                                    <div key={i} className="flex items-center gap-6 group">
+                                    <div key={i} className={`flex items-center group ${compact ? 'gap-3 md:gap-6' : 'gap-6'}`}>
                                         <div className="w-2 h-10 bg-cta rounded-full group-hover:scale-y-125 transition-transform"></div>
                                         <div>
                                             <p className="text-white/40 meta-label mb-1">{item.label}</p>
-                                            <p className="text-white font-bold text-lg">{item.value}</p>
+                                            <p className={`text-white font-bold ${compact ? 'text-base md:text-lg' : 'text-lg'}`}>{item.value}</p>
                                         </div>
                                     </div>
                                 ))}
@@ -445,6 +457,8 @@ const ServiceClient = ({ content: baseContent, city, cityName, cityIndex, pathNa
                     </div>
                 </div>
             </section>
+
+            {pillar?.price && <PriceFactors price={pillar.price} />}
 
             {/* Execution Process */}
             <section className="section bg-white">
@@ -458,13 +472,13 @@ const ServiceClient = ({ content: baseContent, city, cityName, cityIndex, pathNa
                         )}
                         <p className="section-lead mt-4 opacity-80">{pillar?.process?.lead || 'Precision and discipline from blueprint to finished part.'}</p>
                     </div>
-                    <div className={`grid md:grid-cols-2 lg:grid-cols-${(content.processSteps.length === 4 || content.processSteps.length === 8) ? '4' : '3'} gap-10`}>
+                    <div className={`grid md:grid-cols-2 lg:grid-cols-${(content.processSteps.length === 4 || content.processSteps.length === 8) ? '4' : '3'} ${compact ? 'grid-cols-2 gap-x-3 gap-y-9 md:gap-10' : 'gap-10'}`}>
                         {content.processSteps.map((s, i) => (
-                            <div key={i} className="relative group p-6 sm:p-10 rounded-2xl sm:rounded-3xl bg-surface-2 hover:bg-white hover:shadow-2xl transition-all duration-300">
+                            <div key={i} className={`relative group ${compact ? 'p-4 pt-7 sm:p-10' : 'p-6 sm:p-10'} rounded-2xl sm:rounded-3xl bg-surface-2 hover:bg-white hover:shadow-2xl transition-all duration-300`}>
                                 <div className="absolute -top-6 left-6 sm:left-10 w-14 h-14 bg-ink-2 rounded-2xl flex items-center justify-center text-white font-bold text-xl shadow-lg border-4 border-white">
                                     {s.step}
                                 </div>
-                                <h4 className="card-title text-fg mt-4 mb-3">{localizeText(s.title, cityName, cityIndex)}</h4>
+                                <CardTag className="card-title text-fg mt-4 mb-3">{localizeText(s.title, cityName, cityIndex)}</CardTag>
                                 <p className="text-sm text-fg-muted leading-relaxed font-medium opacity-80">{localizeText(s.desc, cityName, cityIndex)}</p>
                             </div>
                         ))}
@@ -485,7 +499,8 @@ const ServiceClient = ({ content: baseContent, city, cityName, cityIndex, pathNa
                     <div className="text-center mb-12">
                         <p className="eyebrow mb-3">Support &amp; FAQ</p>
                         <h2 className="section-title text-fg">
-                            Service <span className="text-accent">Queries</span>
+                            {pillar?.faqHeading?.[0] || 'Service'}{' '}
+                            <span className="text-accent">{pillar?.faqHeading?.[1] || 'Queries'}</span>
                         </h2>
                     </div>
                     <div className="faq-columns">
@@ -521,13 +536,13 @@ const ServiceClient = ({ content: baseContent, city, cityName, cityIndex, pathNa
             {/* Call to Action */}
             <section className="section on-dark surface-dark relative overflow-hidden">
                 <div className="shell relative z-10 text-center">
-                    <h3 className="section-title text-white mb-10">
+                    <SectionTag className="section-title text-white mb-10">
                         {pillar?.cta ? (
                             <>{pillar.cta.title[0]} <span className="text-accent">{pillar.cta.title[1]}</span></>
                         ) : (
                             <>Ready to Start Your <span className="text-accent">Industrial Project?</span></>
                         )}
-                    </h3>
+                    </SectionTag>
                     <p className="section-lead text-white/60 mb-12 max-w-2xl mx-auto">
                         {pillar?.cta?.lead || 'Engineer-verified quotes and DFM analysis available within 24 business hours.'}
                     </p>
