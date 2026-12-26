@@ -1,199 +1,194 @@
 "use client"
 import Image from 'next/image'
 import { useState, useEffect } from 'react'
-import { useSearchParams } from 'next/navigation'
-import { CheckCircle, X, ChevronLeft, ChevronRight, Plus, MessageCircle } from 'lucide-react'
+import { X, ChevronLeft, ChevronRight, MessageCircle } from 'lucide-react'
 import { galleryItems } from '@/lib/galleryData'
 import { galleryAlt } from '@/lib/utils'
 
-const filters = [
-    'All',
-    'Laser Cutting Services',
-    'Sheet Metal Laser Cutting',
-    'Fabrication Services',
-    'Steel Gates',
-    'Metal Safety Doors',
-    'Decorative Metal Panels'
+const PAGE_SIZE = 12
+
+// `filter` values come from lib/galleryData.js; labels are what a visitor reads.
+const FILTERS = [
+    { value: 'All', label: 'All', name: 'Laser cut design' },
+    { value: 'Laser Cutting Services', label: 'Patterns and motifs', name: 'Laser cut pattern' },
+    { value: 'Steel Gates', label: 'Gates', name: 'Gate design' },
+    { value: 'Metal Safety Doors', label: 'Safety doors', name: 'Safety door design' },
+    { value: 'Decorative Metal Panels', label: 'Jali and panels', name: 'Jali panel design' },
+    { value: 'Sheet Metal Laser Cutting', label: 'Sheet metal', name: 'Sheet metal design' },
+    { value: 'Fabrication Services', label: 'Fabrication', name: 'Fabrication design' },
 ]
 
-const GalleryClient = () => {
-    const searchParams = useSearchParams()
-    const categoryParam = searchParams.get('category')
+const filtersInUse = FILTERS.map((f) => ({
+    ...f,
+    count: f.value === 'All' ? galleryItems.length : galleryItems.filter((i) => i.filter === f.value).length,
+}))
 
+/*
+ * Titles in the data are file names, and the page number in a catalogue file
+ * name is not the one printed on the sheet, so neither is shown. Each image is
+ * numbered within its category; the WhatsApp message carries the image link,
+ * which is what identifies the design.
+ */
+const seen = {}
+const items = galleryItems.map((item) => {
+    const n = (seen[item.filter] = (seen[item.filter] || 0) + 1)
+    return {
+        ...item,
+        name: FILTERS.find((f) => f.value === item.filter)?.name || 'Laser cut design',
+        ref: `No. ${n}`,
+    }
+})
+
+export default function GalleryClient() {
     const [activeFilter, setActiveFilter] = useState('All')
-    const [visibleItems, setVisibleItems] = useState(12)
-    const [lightboxIndex, setLightboxIndex] = useState(null)
-    const isLightboxOpen = lightboxIndex !== null
+    const [visibleItems, setVisibleItems] = useState(PAGE_SIZE)
+    const [openIndex, setOpenIndex] = useState(null)
+
+    /*
+     * Old links carry ?category=. Read after mount rather than through
+     * useSearchParams, which made the whole page render in the browser only and
+     * left search engines an empty page.
+     */
+    useEffect(() => {
+        const category = new URLSearchParams(window.location.search).get('category')
+        if (FILTERS.some((f) => f.value === category)) setActiveFilter(category)
+    }, [])
+
+    const filtered = activeFilter === 'All' ? items : items.filter((i) => i.filter === activeFilter)
+    const displayed = filtered.slice(0, visibleItems)
+    const open = openIndex === null ? null : displayed[openIndex]
+    const count = displayed.length
 
     useEffect(() => {
-        if (categoryParam && filters.includes(categoryParam)) {
-            setActiveFilter(categoryParam)
+        if (openIndex === null) return
+        const onKey = (e) => {
+            if (e.key === 'Escape') setOpenIndex(null)
+            if (e.key === 'ArrowRight') setOpenIndex((i) => (i + 1) % count)
+            if (e.key === 'ArrowLeft') setOpenIndex((i) => (i - 1 + count) % count)
         }
-    }, [categoryParam])
+        const { overflow } = document.body.style
+        document.body.style.overflow = 'hidden'
+        window.addEventListener('keydown', onKey)
+        return () => {
+            document.body.style.overflow = overflow
+            window.removeEventListener('keydown', onKey)
+        }
+    }, [openIndex, count])
 
-    const filtered = activeFilter === 'All' ? galleryItems : galleryItems.filter(i => i.filter === activeFilter)
-    const displayed = filtered.slice(0, visibleItems)
-
-    const handleFilterClick = (f) => { setActiveFilter(f); setVisibleItems(12); setLightboxIndex(null); }
-    const openLightbox = (index) => setLightboxIndex(index)
-    const closeLightbox = () => setLightboxIndex(null)
-    const nextImage = (e) => { e.stopPropagation(); setLightboxIndex(prev => (prev + 1) % displayed.length) }
-    const prevImage = (e) => { e.stopPropagation(); setLightboxIndex(prev => (prev - 1 + displayed.length) % displayed.length) }
+    const choose = (value) => { setActiveFilter(value); setVisibleItems(PAGE_SIZE) }
+    const roundButton = 'grid place-items-center w-12 h-12 rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors'
 
     return (
-        <div className="bg-white min-h-screen">
-            {/* Gallery Hero */}
-            <section className="section hero-gradient py-16 md: relative overflow-hidden">
-                <div className="hero-grid-paper" aria-hidden="true" />
-                <div className="shell sm:px-6 relative z-10 text-center">
-                    <p className="eyebrow mb-4">Visual Portfolio</p>
-                    <h1 className="display-title text-fg mb-6">Design <span className="text-accent">Library</span></h1>
-                    <p className="section-lead max-w-2xl mx-auto">
-                        A comprehensive collection of our precision laser cutting, fabrication job work, and architectural metal designs.
+        <section id="designs" className="section bg-surface-2 border-t border-line scroll-mt-20">
+            <div className="shell">
+                <div className="max-w-3xl mb-8">
+                    <p className="eyebrow mb-3">Design catalogue</p>
+                    <h2 className="section-title text-fg">
+                        Choose a <span className="text-accent">laser cut design</span>
+                    </h2>
+                    <p className="section-lead mt-4">
+                        Drawings and samples by type. Tap one to see it large and ask for a price.
                     </p>
                 </div>
-            </section>
 
-            <section className="section bg-surface-2">
-                <div className="shell">
-                    <div className="flex flex-wrap justify-center gap-3 mb-16">
-                        {filters.map(f => (
+                <div className="flex overflow-x-auto no-scrollbar -mx-4 px-4 gap-2 pb-2 mb-6 md:flex-wrap md:mx-0 md:px-0 md:overflow-visible" role="group" aria-label="Filter designs by type">
+                    {filtersInUse.map((f) => (
+                        <button
+                            key={f.value}
+                            type="button"
+                            aria-pressed={activeFilter === f.value}
+                            onClick={() => choose(f.value)}
+                            className={`flex-none min-h-11 px-4 rounded-full text-sm font-semibold border transition-colors ${activeFilter === f.value ? 'bg-ink-2 text-white border-ink-2' : 'bg-white text-fg-muted border-line hover:border-accent-ink/40 hover:text-fg'}`}
+                        >
+                            {f.label} <span className="opacity-70 font-normal">{f.count}</span>
+                        </button>
+                    ))}
+                </div>
+
+                <ul className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5 list-none p-0">
+                    {displayed.map((item, i) => (
+                        <li key={item.img}>
                             <button
-                                key={f}
-                                onClick={() => handleFilterClick(f)}
-                                className={`px-6 py-3 rounded-2xl text-sm font-bold transition-all border shadow-sm ${activeFilter === f ? 'bg-ink-2 text-white border-ink-2 shadow-xl shadow-ink-2/25 scale-105' : 'bg-white text-fg/60 border-line hover:border-accent-ink/40 hover:text-accent'}`}
+                                type="button"
+                                onClick={() => setOpenIndex(i)}
+                                className="framed-soft bg-white w-full h-full flex flex-col text-left cursor-zoom-in transition-shadow hover:shadow-xl"
                             >
-                                {f}
+                                <Image
+                                    src={item.img}
+                                    alt={galleryAlt(item, i + 1)}
+                                    width={600}
+                                    height={750}
+                                    loading="lazy"
+                                    sizes="(max-width: 767px) 50vw, (max-width: 1279px) 33vw, 25vw"
+                                    className="w-full aspect-[4/5] object-contain bg-white"
+                                />
+                                <span className="block px-3 sm:px-4 py-3 border-t border-line w-full">
+                                    <span className="block font-heading font-bold text-sm sm:text-base text-fg">{item.name}</span>
+                                    <span className="block text-xs sm:text-sm text-fg-muted mt-0.5">{item.ref}</span>
+                                </span>
                             </button>
-                        ))}
-                    </div>
+                        </li>
+                    ))}
+                </ul>
 
-                    {galleryItems.length > 0 ? (
-                        <div className="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-6 space-y-6">
-                            {displayed.map((item, i) => (
-                                <div
-                                    key={i}
-                                    onClick={() => openLightbox(i)}
-                                    className="framed-soft break-inside-avoid group relative shadow-sm transition-all hover:shadow-2xl cursor-zoom-in hover:-translate-y-1"
-                                >
-                                    <Image
-                                        src={item.img}
-                                        alt={galleryAlt(item, i + 1)}
-                                        width={600}
-                                        height={400}
-                                        loading={i < 4 ? 'eager' : 'lazy'}
-                                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
-                                        className="w-full h-auto object-cover transition-transform duration-700 group-hover:scale-110"
-                                    />
-                                    <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/20 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500 p-8 flex flex-col justify-end">
-                                        <p className="eyebrow mb-2">{item.filter}</p>
-                                        <h4 className="card-title text-white mb-3">{item.title}</h4>
-                                        <div className="flex justify-between items-center">
-                                            <p className="text-white/60 text-xs font-medium">{item.material}</p>
-                                            <div className="w-10 h-10 rounded-xl bg-cta text-white flex items-center justify-center scale-75 group-hover:scale-100 transition-transform">
-                                                <Plus className="w-5 h-5" />
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    ) : (
-                        <div className="max-w-3xl mx-auto py-14 px-6 sm:py-20 sm:px-8 text-center bg-white border border-line rounded-2xl sm:rounded-3xl shadow-xl shadow-line-strong/50">
-                            <div className="w-24 h-24 bg-surface-2 rounded-3xl flex items-center justify-center mx-auto mb-8 border border-line">
-                                <Plus className="w-10 h-10 text-accent animate-pulse" />
-                            </div>
-                            <h2 className="subsection-title text-fg mb-4">Incoming <span className="text-accent">Portfolio</span></h2>
-                            <p className="section-lead mb-10">
-                                Our latest project samples and high-precision fabrication designs are currently being updated in our digital library. Check back soon for our newest architectural and industrial works.
-                            </p>
-                            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                                <a
-                                    href="https://wa.me/916380736439?text=I would like to see recent project samples for laser cutting/fabrication."
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="btn btn-whatsapp"
-                                >
-                                    <MessageCircle className="w-5 h-5" /> Request Samples on WhatsApp
-                                </a>
-                            </div>
-                        </div>
-                    )}
-
-                    {/* Lightbox */}
-                    {isLightboxOpen && (
-                        <div className="on-dark fixed inset-0 z-[100] bg-ink/95 backdrop-blur-2xl flex items-center justify-center p-4 animate-in fade-in duration-300">
-                            <button onClick={closeLightbox} className="absolute top-8 right-8 text-white/40 hover:text-white transition-colors z-[110] bg-white/5 p-3 rounded-2xl">
-                                <X className="w-8 h-8" />
-                            </button>
-
-                            <button onClick={prevImage} className="absolute left-8 top-1/2 -translate-y-1/2 text-white/40 hover:text-white transition-colors z-[110] bg-white/5 p-4 rounded-3xl hover:bg-white/10">
-                                <ChevronLeft className="w-10 h-10" />
-                            </button>
-
-                            <div className="max-w-6xl w-full flex flex-col lg:flex-row gap-12 items-center px-4">
-                                <div className="flex-1 relative group bg-black/20 rounded-2xl sm:rounded-3xl p-4 border border-white/5 shadow-2xl">
-                                    <Image
-                                        src={displayed[lightboxIndex].img}
-                                        alt={galleryAlt(displayed[lightboxIndex], lightboxIndex + 1)}
-                                        width={1200}
-                                        height={900}
-                                        sizes="(max-width: 1024px) 100vw, 60vw"
-                                        className="w-full max-h-[65vh] object-contain rounded-2xl sm:rounded-3xl"
-                                    />
-                                </div>
-
-                                <div className="w-full lg:w-[400px] text-white flex flex-col gap-8">
-                                    <div className="space-y-4">
-                                        <div className="inline-block px-4 py-1.5 bg-cta/20 border border-cta/20 rounded-full">
-                                            <p className="text-accent meta-label">{displayed[lightboxIndex].filter}</p>
-                                        </div>
-                                        <h3 className="section-title">{displayed[lightboxIndex].title}</h3>
-                                    </div>
-
-                                    <div className="p-8 bg-white/5 rounded-2xl sm:rounded-3xl border border-white/10 space-y-6 backdrop-blur-md">
-                                        <div className="flex justify-between items-center text-sm">
-                                            <span className="text-white/40 meta-label">Material Grade</span>
-                                            <span className="font-bold text-accent">{displayed[lightboxIndex].material}</span>
-                                        </div>
-                                        <p className="text-white/60 text-sm leading-relaxed font-medium">
-                                            Industry-standard precision cutting with zero-tolerance edge finish. Optimized for high-end structural and architectural installations.
-                                        </p>
-                                        <div className="pt-6 border-t border-white/10 flex flex-col gap-4">
-                                            <a
-                                                href={`https://wa.me/916380736439?text=Enquiry: ${displayed[lightboxIndex].title} (${displayed[lightboxIndex].material})`}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="btn btn-whatsapp w-full"
-                                            >
-                                                <MessageCircle className="w-5 h-5" /> Enquire on WhatsApp
-                                            </a>
-                                            <p className="text-center meta-label text-white/20">REF: RG-LIB-{lightboxIndex + 5000}</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <button onClick={nextImage} className="absolute right-8 top-1/2 -translate-y-1/2 text-white/40 hover:text-white transition-colors z-[110] bg-white/5 p-4 rounded-3xl hover:bg-white/10">
-                                <ChevronRight className="w-10 h-10" />
-                            </button>
-                        </div>
-                    )}
-
-                    {visibleItems < filtered.length && (
-                        <div className="text-center mt-20">
-                            <button
-                                onClick={() => setVisibleItems(prev => prev + 12)}
-                                className="btn btn-primary btn-lg"
-                            >
-                                Load More Samples
-                            </button>
-                        </div>
+                <div className="text-center mt-10">
+                    <p className="text-sm text-fg-muted mb-4" aria-live="polite">
+                        Showing {count} of {filtered.length}
+                    </p>
+                    {count < filtered.length && (
+                        <button type="button" onClick={() => setVisibleItems((n) => n + PAGE_SIZE)} className="btn btn-secondary-light">
+                            Show more designs
+                        </button>
                     )}
                 </div>
-            </section>
-        </div>
+            </div>
+
+            {open && (
+                <div
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label={`${open.name}, ${open.ref}`}
+                    className="on-dark fixed inset-0 z-[100] bg-ink/95 flex flex-col p-4"
+                    onClick={() => setOpenIndex(null)}
+                >
+                    <div className="flex justify-end">
+                        <button type="button" autoFocus aria-label="Close" onClick={() => setOpenIndex(null)} className={roundButton}>
+                            <X className="w-6 h-6" aria-hidden="true" />
+                        </button>
+                    </div>
+                    <div className="flex-1 min-h-0 grid place-items-center py-4">
+                        <Image
+                            src={open.img}
+                            alt={galleryAlt(open, openIndex + 1)}
+                            width={1200}
+                            height={1500}
+                            sizes="(max-width: 1024px) 100vw, 60vw"
+                            className="max-w-full max-h-[68vh] w-auto h-auto object-contain rounded-xl bg-white"
+                            onClick={(e) => e.stopPropagation()}
+                        />
+                    </div>
+                    <div className="flex items-center justify-between gap-3 max-w-3xl w-full mx-auto" onClick={(e) => e.stopPropagation()}>
+                        <button type="button" aria-label="Previous design" onClick={() => setOpenIndex((openIndex - 1 + count) % count)} className={roundButton}>
+                            <ChevronLeft className="w-6 h-6" aria-hidden="true" />
+                        </button>
+                        <div className="text-center">
+                            <p className="font-heading font-bold text-white">{open.name}</p>
+                            <p className="text-sm text-white/70 mb-3">{open.ref}</p>
+                            <a
+                                href={`https://wa.me/916380736439?text=${encodeURIComponent(`Hi RG Tech, please quote this design: ${open.name}, ${open.ref}. ${open.img}`)}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="btn btn-whatsapp"
+                            >
+                                <MessageCircle className="w-5 h-5" aria-hidden="true" /> Ask for a price
+                            </a>
+                        </div>
+                        <button type="button" aria-label="Next design" onClick={() => setOpenIndex((openIndex + 1) % count)} className={roundButton}>
+                            <ChevronRight className="w-6 h-6" aria-hidden="true" />
+                        </button>
+                    </div>
+                </div>
+            )}
+        </section>
     )
 }
-
-export default GalleryClient;
