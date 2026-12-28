@@ -1,6 +1,7 @@
 import Hero from '@/components/Home/Hero'
 import TrustStrip from '@/components/Home/TrustStrip'
 import CuttingCapacity from '@/components/Home/CuttingCapacity'
+import RollingLogos from '@/components/Home/RollingLogos'
 import Services from '@/components/Home/Services'
 import Industries from '@/components/Home/Industries'
 import OurWorks from '@/components/Home/OurWorks'
@@ -84,6 +85,7 @@ export default function Home() {
             <VideoShowcase />
             <OurWorks />
             <CuttingCapacity />
+            <RollingLogos />
             <Services />
             <Industries />
             <WhyChooseUs />
