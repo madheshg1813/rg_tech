@@ -31,7 +31,7 @@ const Services = () => {
                     the hero, the workflow and the footer. */}
                 <div className="mb-10 sm:mb-14">
                     <p className="eyebrow-text">Our Capabilities</p>
-                    <h2 className="h2 mt-2">Industrial Services</h2>
+                    <h2 className="h2 mt-2">Laser Cutting and Fabrication Services</h2>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">

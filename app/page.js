@@ -1,6 +1,6 @@
 import Hero from '@/components/Home/Hero'
 import TrustStrip from '@/components/Home/TrustStrip'
-import RollingLogos from '@/components/Home/RollingLogos'
+import CuttingCapacity from '@/components/Home/CuttingCapacity'
 import Services from '@/components/Home/Services'
 import Industries from '@/components/Home/Industries'
 import OurWorks from '@/components/Home/OurWorks'
@@ -23,7 +23,7 @@ export const metadata = {
      * superlative, it is not a phrase anyone searches, and it cost seven
      * characters ahead of the keyword.
      */
-    title: { absolute: 'CNC Laser Cutting & Metal Fabrication in Chennai | RG Tech' },
+    title: { absolute: 'CNC Laser Cutting Chennai | Metal Fabrication | RG Tech' },
     /*
      * "Fast 24/7 support" is removed: the business runs Mon-Sat 09:00-19:00,
      * which the opening-hours schema on every page already states, so the claim
@@ -34,24 +34,24 @@ export const metadata = {
         canonical: '/',
     },
     openGraph: {
-        title: 'RG Tech Engineering | Best CNC Laser Cutting & Metal Fabrication Chennai',
-        description: 'Leading CNC Fiber Laser Cutting Services in Chennai. Precision MS, SS, Aluminum, Copper & Brass cutting up to 45mm. Fast 24/7 support.',
+        title: 'CNC Laser Cutting & Metal Fabrication in Chennai | RG Tech',
+        description: 'CNC fiber laser cutting and metal fabrication in Chennai. MS, SS, aluminium, copper and brass cut to 45mm. Send a drawing, get a quote in 24 hours.',
         url: BASE,
         type: 'website',
         images: [
             {
-                url: `${BASE}/og?title=RG+Tech+Engineering&sub=Best+CNC+Laser+Cutting+%26+Metal+Fabrication+in+Chennai`,
+                url: `${BASE}/og?title=RG+Tech+Engineering&sub=CNC+Laser+Cutting+%26+Metal+Fabrication+in+Chennai`,
                 width: 1200,
                 height: 630,
-                alt: 'RG Tech Engineering - Best CNC Laser Cutting & Metal Fabrication Chennai',
+                alt: 'RG Tech Engineering - CNC Laser Cutting & Metal Fabrication Chennai',
             },
         ],
     },
     twitter: {
         card: 'summary_large_image',
-        title: 'RG Tech Engineering | Best CNC Laser Cutting & Metal Fabrication Chennai',
-        description: 'Leading CNC Fiber Laser Cutting Services in Chennai. Precision MS, SS, Aluminum cutting up to 45mm.',
-        images: [`${BASE}/og?title=RG+Tech+Engineering&sub=Best+CNC+Laser+Cutting+%26+Metal+Fabrication+in+Chennai`],
+        title: 'CNC Laser Cutting & Metal Fabrication in Chennai | RG Tech',
+        description: 'CNC fiber laser cutting and metal fabrication in Chennai. MS, SS, aluminium, copper and brass cut to 45mm. Send a drawing, get a quote in 24 hours.',
+        images: [`${BASE}/og?title=RG+Tech+Engineering&sub=CNC+Laser+Cutting+%26+Metal+Fabrication+in+Chennai`],
     },
 }
 
@@ -83,7 +83,7 @@ export default function Home() {
             <TrustStrip />
             <VideoShowcase />
             <OurWorks />
-            <RollingLogos />
+            <CuttingCapacity />
             <Services />
             <Industries />
             <WhyChooseUs />

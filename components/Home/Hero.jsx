@@ -23,9 +23,9 @@ import JustdialBadge from '@/components/JustdialBadge'
 // Capability cards. Each is defensible from the machine spec or the service
 // pages - nothing here is a claim the site cannot stand behind.
 const CARDS = [
-    { Icon: Crosshair, title: 'High Precision Cutting', sub: 'Tolerances to 0.01mm' },
-    { Icon: Timer, title: 'Fast Turnaround', sub: 'Quote within 24 hours' },
-    { Icon: ShieldCheck, title: 'Industrial Grade Quality', sub: 'Dimensional QC before dispatch' },
+    { Icon: Crosshair, title: 'Steel up to 45 mm', sub: 'Aluminium to 30, copper and brass to 16' },
+    { Icon: Timer, title: 'Fast Turnaround', sub: 'Quote within 24 business hours' },
+    { Icon: ShieldCheck, title: 'Checked Before Dispatch', sub: 'Dimensional QC before it leaves' },
     { Icon: Handshake, title: 'Trusted Engineering Partner', sub: '15+ years in Chennai' },
 ]
 
@@ -41,19 +41,19 @@ const Hero = () => {
                         lockup in one and the homepage was left without any.
                     */}
                     <h1 className="display-title text-fg text-balance">
-                        <span className="text-accent">Precision</span>{' '}
-                        CNC Laser Cutting &amp; Fabrication Services
+                        CNC Laser Cutting in Chennai{' '}
+                        <span className="text-accent">&amp; Metal Fabrication</span>
                     </h1>
 
                     <p className="section-lead mx-auto mt-5 max-w-[54ch] text-pretty sm:mt-6">
-                        High-precision laser cutting, sheet metal fabrication and engineering
-                        solutions for industries across Chennai.
+                        Send a drawing, photo or sketch. We cut steel, aluminium, copper and brass
+                        on two fiber lasers, then bend, weld and finish it under one roof.
                     </p>
 
                     <div className="mt-7 flex flex-row flex-nowrap justify-center gap-2.5 sm:mt-9 sm:gap-3">
-                        <a href="#contact" className="btn btn-primary">
+                        <Link href="/contact" className="btn btn-primary">
                             Get Free Quote <ArrowRight className="h-4 w-4" />
-                        </a>
+                        </Link>
                         <Link href="/gallery" className="btn btn-ghost">
                             <Images className="h-4 w-4" />
                             <span className="hidden sm:inline">View Projects</span>

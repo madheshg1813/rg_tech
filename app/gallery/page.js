@@ -76,7 +76,6 @@ export default function GalleryPage() {
                         design images to choose from. Any design can be cut to your size.
                     </p>
                     <div className="flex flex-col sm:flex-row justify-center gap-3 mt-8">
-                        <a href="#designs" className="btn btn-secondary-light">Browse the designs</a>
                         <a href="https://wa.me/916380736439" className="btn btn-whatsapp">
                             <MessageCircle className="w-5 h-5" aria-hidden="true" /> Send your own design
                         </a>

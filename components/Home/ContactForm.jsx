@@ -106,7 +106,7 @@ const ContactForm = () => {
                             Start Your <span className="text-accent">Project</span>
                         </h2>
                         <p className="section-lead mb-10">
-                            Engineer-verified pricing and technical feasibility analysis within 24 business hours.
+                            Send the details and an itemised quote comes back within 24 business hours.
                         </p>
 
                         <div className="space-y-8">
