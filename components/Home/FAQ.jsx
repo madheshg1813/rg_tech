@@ -18,7 +18,7 @@ const FAQ = () => {
                 <div className="mb-10 text-center sm:mb-12">
                     <p className="eyebrow-text">Support</p>
                     <h2 className="h2 mt-2">
-                        Technical <span className="text-accent">FAQs</span>
+                        CNC Laser Cutting <span className="text-accent">FAQs</span>
                     </h2>
                 </div>
                 <div className="faq-columns">

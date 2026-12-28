@@ -21,7 +21,7 @@ const Industries = () => {
             <div className="shell">
                 <div className="mb-10 text-center sm:mb-14">
                     <p className="eyebrow-text">Sectors Served</p>
-                    <h2 className="h2 mt-2">Industries We Serve</h2>
+                    <h2 className="h2 mt-2">Who We Cut Metal For</h2>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">

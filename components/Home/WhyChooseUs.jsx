@@ -27,15 +27,15 @@ const WhyChooseUs = () => {
                     <div className="md:col-span-1">
                         <p className="eyebrow-text">Why Choose Us</p>
                         <h2 className="h2 mt-2 text-white">
-                            Expertise That <span className="text-accent">Drives Precision</span>
+                            Why Choose RG Tech for <span className="text-accent">CNC Laser Cutting</span>
                         </h2>
                     </div>
 
-                    <div className="grid gap-6 sm:gap-8 md:col-span-2 md:grid-cols-2">
+                    <div className="grid grid-cols-2 gap-x-4 gap-y-7 sm:gap-8 md:col-span-2">
                         {differentiators.map((d, i) => {
                             const Icon = IconMap[d.icon] || HelpCircle
                             return (
-                                <div key={i} className="flex gap-4">
+                                <div key={i} className="flex flex-col gap-2 sm:flex-row sm:gap-4">
                                     <Icon
                                         className="mt-0.5 h-6 w-6 flex-none text-accent"
                                         strokeWidth={1.6}

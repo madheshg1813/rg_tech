@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import Link from 'next/link'
 import {
     FileText, Send, Zap, Wrench, Eye, Truck, HelpCircle, ArrowRight,
 } from 'lucide-react'
@@ -166,9 +167,9 @@ const Process = () => {
                 </ol>
 
                 <div className="mt-8 text-center sm:mt-10">
-                    <a href="#contact" className="btn btn-primary">
+                    <Link href="/contact" className="btn btn-primary">
                         Send your drawing <ArrowRight className="h-4 w-4" />
-                    </a>
+                    </Link>
                 </div>
             </div>
         </section>
