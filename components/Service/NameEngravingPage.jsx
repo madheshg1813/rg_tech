@@ -11,6 +11,7 @@ import {
 } from '@/lib/nameEngraving'
 import { getCity } from '@/lib/cities'
 import { cld, cldSize } from '@/lib/cloudinary'
+import NamePlatePreview from '@/components/Service/NamePlatePreview'
 import CityDirectory from '@/components/Service/CityDirectory'
 import GoogleRating from '@/components/GoogleRating'
 import JustdialBadge from '@/components/JustdialBadge'
@@ -130,8 +131,8 @@ export default function NameEngravingPage({ city }) {
                             </p>
 
                             <h1 className="display-title text-fg mb-6 text-balance">
-                                Custom Metal Name Engraving{' '}
-                                <span className="text-accent">Services in {city.name}</span>
+                                {city.isPrimary ? 'Name Plate Engraving' : 'Custom Metal Name Engraving'}{' '}
+                                <span className="text-accent">{city.isPrimary ? 'in' : 'Services in'} {city.name}</span>
                             </h1>
 
                             <p className="section-lead mb-9 max-w-[52ch]">{a.lead}</p>
@@ -216,6 +217,8 @@ export default function NameEngravingPage({ city }) {
                     </ul>
                 </div>
             </section>
+
+            {city.isPrimary && <NamePlatePreview />}
 
             {/* ── City section - Madurai, Coimbatore, Salem only ──────────
                 Written for each city in lib/nameEngravingCities.js, with the
@@ -502,8 +505,8 @@ export default function NameEngravingPage({ city }) {
                 <div className="shell">
                     <SectionHead
                         eyebrow="Why RG Tech"
-                        title="Why Choose"
-                        accent="RG Tech Engineering"
+                        title={city.isPrimary ? 'Why get your name plate' : 'Why Choose'}
+                        accent={city.isPrimary ? 'from RG Tech' : 'RG Tech Engineering'}
                     />
                     <div className={`${RAIL} sm:grid-cols-2 lg:grid-cols-4 sm:gap-5`}>
                         {a.reasons.map((r) => {
