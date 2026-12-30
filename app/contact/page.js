@@ -94,22 +94,8 @@ export default function ContactPage() {
         <div className="bg-white">
             <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(graph)} />
 
-            {/* Hero */}
-            <section className="section hero-gradient relative overflow-hidden">
-                <div className="hero-grid-paper" aria-hidden="true" />
-                <div className="shell max-w-4xl relative z-10 text-center">
-                    <p className="eyebrow mb-4">
-                        Get In Touch
-                    </p>
-                    <h1 className="display-title text-fg mb-6 text-balance">
-                        Get a laser cutting quote <span className="text-accent">in Chennai</span>
-                    </h1>
-                    <p className="section-lead max-w-2xl mx-auto">
-                        Send your drawing with the material, thickness and quantity. An itemised quote comes
-                        back within 24 business hours.
-                    </p>
-                </div>
-            </section>
+            {/* The form opens the page - same component the home page uses */}
+            <ContactForm pageTop />
 
             {/* Quick actions */}
             <section className="py-8 sm:py-12 bg-surface-2 border-b border-line">
@@ -179,9 +165,6 @@ export default function ContactPage() {
                     </figure>
                 </div>
             </section>
-
-            {/* The form - same component the home page uses */}
-            <ContactForm />
 
             {/* Google Business Profile */}
             <GoogleBusinessCard />
