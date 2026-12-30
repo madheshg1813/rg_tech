@@ -8,9 +8,10 @@ import Footer from './Footer'
 import FloatingContact from './FloatingContact'
 import GoogleQRCard from './GoogleQRCard'
 
-// The modal is only ever shown after a click, so keep it out of the initial
+// The modals are only ever shown after a click, so keep them out of the initial
 // bundle on every page load.
 const CatalogueModal = dynamic(() => import('./CatalogueModal'), { ssr: false })
+const EnquiryModal = dynamic(() => import('./EnquiryModal'), { ssr: false })
 
 /*
  * Routes that already render <GoogleBusinessCard /> in their own body. They get
@@ -30,13 +31,34 @@ function hasOwnGoogleCard(pathname) {
     return CITY_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`))
 }
 
+/*
+ * Every *button* that points at /contact opens the enquiry popup instead of
+ * leaving the page. Plain links ("Contact" in the nav and footer) still go to
+ * the Contact page.
+ *
+ * Handled once here rather than in each of the ~20 buttons: most sit in server
+ * components, and they stay real links, so they still work before JavaScript
+ * loads, for crawlers, and when opened in a new tab.
+ */
+const ENQUIRY_BUTTON = 'a.btn[href="/contact"]'
+
 export default function LayoutWrapper({ children, designFaiths }) {
     const [catalogueModalOpen, setCatalogueModalOpen] = useState(false)
+    const [enquiryOpen, setEnquiryOpen] = useState(false)
     const pathname = usePathname()
     const showGooglePreFooter = !hasOwnGoogleCard(pathname)
 
+    // Capture phase, so next/link sees the click already prevented and does not
+    // navigate.
+    const handleClickCapture = (e) => {
+        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+        if (!e.target.closest?.(ENQUIRY_BUTTON)) return
+        e.preventDefault()
+        setEnquiryOpen(true)
+    }
+
     return (
-        <div className="bg-white selection:bg-cta/20">
+        <div className="bg-white selection:bg-cta/20" onClickCapture={handleClickCapture}>
             <Header setCatalogueModalOpen={setCatalogueModalOpen} designFaiths={designFaiths} />
             <main>{children}</main>
 
@@ -56,6 +78,7 @@ export default function LayoutWrapper({ children, designFaiths }) {
             {/* After the footer so it is last in the tab order - it is fixed
                 furniture, not part of the page's reading flow. */}
             <FloatingContact />
+            {enquiryOpen && <EnquiryModal onClose={() => setEnquiryOpen(false)} />}
             {catalogueModalOpen && (
                 <CatalogueModal isOpen onClose={() => setCatalogueModalOpen(false)} />
             )}
