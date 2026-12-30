@@ -1,101 +1,51 @@
 "use client"
-import { useState, useRef } from 'react'
-import { Phone, Mail, MapPin, Upload, ArrowRight, CheckCircle, AlertTriangle, X, Loader2 } from 'lucide-react'
+import { useState } from 'react'
+import { Phone, Mail, MapPin, Upload, CheckCircle, AlertTriangle, MessageCircle } from 'lucide-react'
 import { pillarServices } from '@/lib/data'
+import { enquiryWhatsAppUrl, isValidPhone, openWhatsApp, saveEnquiryCopy } from '@/lib/enquiry'
 
 const EMPTY = { name: '', phone: '', email: '', service: '', material: '', message: '' }
-const MAX_FILE_MB = 6
 
 const ContactForm = () => {
     const [formData, setFormData] = useState(EMPTY)
-    const [file, setFile] = useState(null)
-    const [status, setStatus] = useState({ state: 'idle', message: '' })
-    const fileInputRef = useRef(null)
+    const [status, setStatus] = useState({ state: 'idle', message: '', url: '' })
 
     const handleInputChange = (e) => {
         const { name, value } = e.target
         setFormData((prev) => ({ ...prev, [name]: value }))
     }
 
-    const handleFileChange = (e) => {
-        const picked = e.target.files?.[0]
-        if (!picked) return
-        if (picked.size > MAX_FILE_MB * 1024 * 1024) {
-            setStatus({
-                state: 'error',
-                message: `That file is ${(picked.size / 1024 / 1024).toFixed(1)} MB. Please keep attachments under ${MAX_FILE_MB} MB, or send it on WhatsApp.`,
-            })
-            e.target.value = ''
+    const handleSubmit = (e) => {
+        e.preventDefault()
+
+        if (!formData.name.trim() || !formData.phone.trim()) {
+            setStatus({ state: 'error', message: 'Name and phone number are required.', url: '' })
             return
         }
-        setFile(picked)
-        setStatus({ state: 'idle', message: '' })
-    }
-
-    const clearFile = () => {
-        setFile(null)
-        if (fileInputRef.current) fileInputRef.current.value = ''
-    }
-
-    /** Read the attachment as base64 so it can travel as JSON to Apps Script. */
-    const readFileAsBase64 = (f) =>
-        new Promise((resolve, reject) => {
-            const reader = new FileReader()
-            reader.onload = () => resolve(String(reader.result).split(',')[1] || '')
-            reader.onerror = () => reject(new Error('Could not read the attachment.'))
-            reader.readAsDataURL(f)
-        })
-
-    const handleSubmit = async (e) => {
-        e.preventDefault()
-        setStatus({ state: 'sending', message: '' })
-
-        try {
-            let filePayload = null
-            if (file) {
-                filePayload = { name: file.name, type: file.type, data: await readFileAsBase64(file) }
-            }
-
-            const res = await fetch('/api/enquiry', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    ...formData,
-                    file: filePayload,
-                    source: 'contact-form',
-                    page: typeof window !== 'undefined' ? window.location.pathname : '',
-                }),
-            })
-
-            const data = await res.json().catch(() => ({}))
-
-            if (!res.ok || !data.ok) {
-                // Never claim success we cannot verify - the previous version of
-                // this form showed a thank-you alert and discarded the lead.
-                setStatus({
-                    state: 'error',
-                    message: data.error || 'Something went wrong. Please WhatsApp us on +91 63807 36439.',
-                })
-                return
-            }
-
-            setStatus({
-                state: 'success',
-                message: "Thank you - your request is with our team. We respond within 24 business hours.",
-            })
-            setFormData(EMPTY)
-            clearFile()
-        } catch {
-            setStatus({
-                state: 'error',
-                message: 'Network problem. Please try again, or WhatsApp us on +91 63807 36439.',
-            })
+        if (!isValidPhone(formData.phone)) {
+            setStatus({ state: 'error', message: 'Please enter a valid phone number.', url: '' })
+            return
         }
+
+        const url = enquiryWhatsAppUrl('Hi RG Tech, I would like a quote.', {
+            Name: formData.name,
+            Phone: formData.phone,
+            Email: formData.email,
+            Service: formData.service,
+            Material: formData.material,
+            Details: formData.message,
+        })
+        saveEnquiryCopy({ ...formData, source: 'contact-form' })
+        openWhatsApp(url)
+        setStatus({
+            state: 'success',
+            message: 'Your details are ready in WhatsApp. Press Send there to reach us, then attach your drawing in the same chat.',
+            url,
+        })
     }
 
-    const sending = status.state === 'sending'
     const inputCls =
-        'w-full px-5 py-4 rounded-xl border border-line bg-surface-2 focus:bg-white focus:ring-2 focus:ring-[#F59E0B]/20 focus:border-cta outline-none transition-all text-sm disabled:opacity-60'
+        'w-full px-5 py-4 rounded-xl border border-line bg-surface-2 focus:bg-white focus:ring-2 focus:ring-[#F59E0B]/20 focus:border-cta outline-none transition-all text-sm'
 
     return (
         <section id="contact" className="section on-dark surface-dark relative overflow-hidden">
@@ -150,19 +100,19 @@ const ContactForm = () => {
                             <div className="grid md:grid-cols-2 gap-6">
                                 <input
                                     type="text" name="name" value={formData.name} onChange={handleInputChange}
-                                    placeholder="Full Name *" className={inputCls} required disabled={sending}
+                                    placeholder="Full Name *" className={inputCls} required
                                     autoComplete="name"
                                 />
                                 <input
                                     type="tel" name="phone" value={formData.phone} onChange={handleInputChange}
-                                    placeholder="WhatsApp Number *" className={inputCls} required disabled={sending}
+                                    placeholder="WhatsApp Number *" className={inputCls} required
                                     autoComplete="tel"
                                 />
                             </div>
 
                             <input
                                 type="email" name="email" value={formData.email} onChange={handleInputChange}
-                                placeholder="Email (optional)" className={inputCls} disabled={sending}
+                                placeholder="Email (optional)" className={inputCls}
                                 autoComplete="email"
                             />
 
@@ -175,7 +125,7 @@ const ContactForm = () => {
                                 <select
                                     name="service" value={formData.service} onChange={handleInputChange}
                                     aria-label="Select service"
-                                    className={`${inputCls} appearance-none`} required disabled={sending}
+                                    className={`${inputCls} appearance-none`} required
                                 >
                                     <option value="">Select Service *</option>
                                     {pillarServices.map((s, i) => (
@@ -185,7 +135,7 @@ const ContactForm = () => {
                                 <select
                                     name="material" value={formData.material} onChange={handleInputChange}
                                     aria-label="Select material"
-                                    className={`${inputCls} appearance-none`} disabled={sending}
+                                    className={`${inputCls} appearance-none`}
                                 >
                                     <option value="">Select Material</option>
                                     <option value="Mild Steel">Mild Steel</option>
@@ -199,57 +149,29 @@ const ContactForm = () => {
                             <textarea
                                 name="message" value={formData.message} onChange={handleInputChange} rows={4}
                                 placeholder="Thickness, Quantity, Delivery Location..."
-                                className={`${inputCls} resize-none`} disabled={sending}
+                                className={`${inputCls} resize-none`}
                             />
 
-                            {/* Real file input - this button previously did nothing at all */}
-                            <input
-                                ref={fileInputRef}
-                                type="file"
-                                onChange={handleFileChange}
-                                accept=".dxf,.dwg,.step,.stp,.stl,.pdf,.zip,.png,.jpg,.jpeg"
-                                className="sr-only"
-                                id="enquiry-file"
-                                disabled={sending}
-                            />
-                            {file ? (
-                                <div className="w-full py-4 px-5 border-2 border-cta/40 bg-cta/5 rounded-xl flex items-center justify-between gap-4">
-                                    <span className="text-sm font-medium text-fg truncate">
-                                        {file.name}{' '}
-                                        <span className="text-fg-subtle">({(file.size / 1024).toFixed(0)} KB)</span>
-                                    </span>
-                                    <button
-                                        type="button" onClick={clearFile} disabled={sending}
-                                        className="text-fg-subtle hover:text-fg flex-shrink-0"
-                                        aria-label="Remove attachment"
-                                    >
-                                        <X className="w-4 h-4" />
-                                    </button>
-                                </div>
-                            ) : (
-                                <label
-                                    htmlFor="enquiry-file"
-                                    className="w-full py-6 border-2 border-dashed border-line rounded-xl text-fg-subtle meta-label hover:border-accent-ink/40 hover:text-accent transition-all flex items-center justify-center gap-3 cursor-pointer"
-                                >
-                                    <Upload className="w-5 h-5" /> Attach CAD/DXF/STEP File
-                                </label>
-                            )}
+                            {/* A WhatsApp link cannot carry a file, so there is no
+                                upload here: it would look sent when it was not. */}
+                            <p className="flex items-center gap-3 text-sm text-fg-muted">
+                                <Upload className="w-5 h-5 flex-shrink-0 text-accent" />
+                                Have a drawing or photo? Attach it in the WhatsApp chat after you press Send.
+                            </p>
 
-                            <button type="submit" className="btn btn-primary btn-lg w-full" disabled={sending}>
-                                {sending ? (
-                                    <>
-                                        <Loader2 className="w-4 h-4 animate-spin" /> Sending…
-                                    </>
-                                ) : (
-                                    <>
-                                        Request Technical Quote <ArrowRight className="w-4 h-4" />
-                                    </>
-                                )}
+                            <button type="submit" className="btn btn-whatsapp btn-lg w-full">
+                                <MessageCircle className="w-4 h-4" /> Send Quote Request on WhatsApp
                             </button>
 
                             {status.state === 'success' && (
                                 <p role="status" className="flex items-start gap-3 text-sm font-medium text-green-700 bg-green-50 border border-green-200 rounded-xl p-4">
-                                    <CheckCircle className="w-5 h-5 flex-shrink-0 mt-px" /> {status.message}
+                                    <CheckCircle className="w-5 h-5 flex-shrink-0 mt-px" />
+                                    <span>
+                                        {status.message}{' '}
+                                        <a href={status.url} target="_blank" rel="noopener noreferrer" className="underline">
+                                            Open WhatsApp again
+                                        </a>
+                                    </span>
                                 </p>
                             )}
                             {status.state === 'error' && (

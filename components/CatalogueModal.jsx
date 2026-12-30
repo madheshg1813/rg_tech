@@ -3,41 +3,24 @@
 import { useState } from 'react'
 import { X, FileText, Download, ArrowRight, CheckCircle } from 'lucide-react'
 import { catalogues } from '@/lib/data'
+import { enquiryWhatsAppUrl, openWhatsApp, saveEnquiryCopy } from '@/lib/enquiry'
 
 const CatalogueModal = ({ isOpen, onClose }) => {
     const [formData, setFormData] = useState({ name: '', phone: '' })
     const [submitted, setSubmitted] = useState(false)
-    const [sending, setSending] = useState(false)
-    const [error, setError] = useState('')
 
-    const handleSubmit = async (e) => {
+    const handleSubmit = (e) => {
         e.preventDefault()
         if (!formData.name || !formData.phone) return
 
-        setSending(true)
-        setError('')
-        try {
-            const res = await fetch('/api/enquiry', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    ...formData,
-                    service: 'Catalogue download',
-                    source: 'catalogue-modal',
-                    page: typeof window !== 'undefined' ? window.location.pathname : '',
-                }),
+        saveEnquiryCopy({ ...formData, service: 'Catalogue download', source: 'catalogue-modal' })
+        openWhatsApp(
+            enquiryWhatsAppUrl('Hi RG Tech, I am downloading your catalogue.', {
+                Name: formData.name,
+                Phone: formData.phone,
             })
-            const data = await res.json().catch(() => ({}))
-            if (!res.ok || !data.ok) {
-                setError(data.error || 'Could not save your details. Please try again.')
-                return
-            }
-            setSubmitted(true)
-        } catch {
-            setError('Network problem. Please try again.')
-        } finally {
-            setSending(false)
-        }
+        )
+        setSubmitted(true)
     }
 
     const handleDownload = (catalogueFile) => {
@@ -87,15 +70,9 @@ const CatalogueModal = ({ isOpen, onClose }) => {
                                     required
                                 />
                             </div>
-                            <button type="submit" className="btn btn-primary w-full" disabled={sending}>
-                                {sending ? 'Saving…' : <>Continue to Download <ArrowRight className="w-5 h-5" /></>}
+                            <button type="submit" className="btn btn-primary w-full">
+                                Continue to Download <ArrowRight className="w-5 h-5" />
                             </button>
-
-                            {error && (
-                                <p role="alert" className="text-sm font-medium text-red-700 bg-red-50 border border-red-200 rounded-xl p-3">
-                                    {error}
-                                </p>
-                            )}
                         </form>
                     ) : (
                         <div className="space-y-4">
@@ -104,7 +81,7 @@ const CatalogueModal = ({ isOpen, onClose }) => {
                                     <CheckCircle className="w-6 h-6 text-green-600" />
                                     <div>
                                         <p className="font-bold text-green-900">Thank you, {formData.name}!</p>
-                                        <p className="text-sm text-green-700">Download any catalogue below</p>
+                                        <p className="text-sm text-green-700">Press Send in WhatsApp to reach us, and download any catalogue below</p>
                                     </div>
                                 </div>
                             </div>
