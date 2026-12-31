@@ -1,7 +1,10 @@
 import { godDesignGroups, faithTabs } from '@/lib/godDesigns'
 import { BASE_URL } from '@/lib/data'
 import { ORG_ID, breadcrumbSchema, jsonLdGraph, jsonLdScript } from '@/lib/schema'
-import GodDesignIndex from '@/components/Gods/GodDesignIndex'
+import Link from 'next/link'
+import { ArrowRight } from 'lucide-react'
+import DesignFinder from '@/components/Gods/DesignFinder'
+import GodDesignIndex, { waLink } from '@/components/Gods/GodDesignIndex'
 
 /*
  * The design index - /designs/gods.
@@ -20,13 +23,42 @@ import GodDesignIndex from '@/components/Gods/GodDesignIndex'
  * in redirects than the tidiness is worth.
  */
 
+/* Where a panel ends up decides who makes the rest of it, so each place links
+ * to the page for that work. */
+const PLACES = [
+    { place: 'Main gate', how: 'The deity or symbol is cut into the gate panel.', link: 'Steel gates', href: '/chennai/steel-gates' },
+    { place: 'Front door', how: 'A cut panel set in a metal safety door.', link: 'Metal safety doors', href: '/chennai/metal-safety-doors' },
+    { place: 'Pooja room', how: 'A screen, partition or wall panel.', link: 'Decorative metal panels', href: '/chennai/decorative-metal-panels' },
+    { place: 'Temple or arch', how: 'Up to a full 8 ft arch, cut and welded.', link: 'Fabrication', href: '/chennai/fabrication-services' },
+]
+
+const ENQUIRY = 'laser cut religious panel designs'
+
+/*
+ * The Christian and Islamic groups hold one to four galleries each, which left
+ * most of a row empty four times over. Here each faith is one section; its own
+ * page still shows the finer groups.
+ */
+const FAITH_HEADING = { christian: 'Christian panels', islamic: 'Islamic panels' }
+
+function hubSections(groups) {
+    const out = []
+    for (const section of groups) {
+        const heading = FAITH_HEADING[section.faith]
+        const open = heading && out.find((s) => s.group === heading)
+        if (open) open.designs.push(...section.designs)
+        else out.push({ ...section, group: heading || section.group, designs: [...section.designs] })
+    }
+    return out
+}
+
 export const metadata = {
     // No brand suffix - app/layout.js applies the "%s | RG Tech Engineering
     // Works" template, and adding one here double-brands the tab.
-    title: 'Laser Cut God & Religious Panel Designs',
+    title: 'Laser Cut God Designs for Pooja Rooms and Gates',
     description:
-        'Laser cut panel designs for pooja rooms, main gates and arches. Hindu, ' +
-        'Christian and Islamic designs cut in MS, SS, brass and copper in Chennai.',
+        'Laser cut god designs for pooja rooms, main gates and arches: Hindu, Christian and ' +
+        'Islamic panels in steel, brass and copper, cut to your size in Chennai.',
     keywords: [
         'laser cut god designs',
         'deity panel designs',
@@ -37,7 +69,7 @@ export const metadata = {
     ],
     alternates: { canonical: '/designs/gods' },
     openGraph: {
-        title: 'Laser Cut God & Religious Panel Designs',
+        title: 'Laser Cut God Designs for Pooja Rooms and Gates',
         description:
             'Hindu, Christian and Islamic panel designs for prayer rooms, gates and arches - cut in Chennai.',
         url: `${BASE_URL}/designs/gods`,
@@ -47,7 +79,7 @@ export const metadata = {
 }
 
 export default function Page() {
-    const sections = godDesignGroups()
+    const sections = hubSections(godDesignGroups())
     const total = sections.reduce((n, s) => n + s.designs.length, 0)
 
     // Shared with the faith pages, so the tab counts match on both.
@@ -63,7 +95,7 @@ export default function Page() {
         {
             '@type': 'CollectionPage',
             '@id': `${pageUrl}#collection`,
-            name: 'Laser Cut God & Religious Panel Designs',
+            name: 'Laser Cut God Designs',
             url: pageUrl,
             publisher: { '@id': ORG_ID },
             mainEntity: {
@@ -92,19 +124,57 @@ export default function Page() {
             <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(graph)} />
 
             <GodDesignIndex
-                title="Laser Cut Panels for"
-                accent="Every Deity, Symbol and Arch"
+                hub
+                title="Laser Cut God Designs"
+                accent="for Pooja Rooms, Gates and Arches"
                 lead={
-                    `${total} design galleries for pooja room screens, prayer room panels, main ` +
-                    `gate inserts, temple and church arches and wall art. Cut from mild steel, ` +
-                    `stainless steel, brass and copper on our CNC fiber laser in Chennai, at any ` +
-                    `size from 1 ft up to a full 8 ft arch.`
+                    `Choose from ${total} galleries of Hindu, Christian and Islamic designs. We cut ` +
+                    `yours in steel, brass or copper at our Chennai workshop, from 1 ft to 8 ft.`
                 }
                 sections={sections}
                 faiths={faiths}
                 activeFaith="all"
-                enquiry="laser cut religious panel designs"
-            />
+                enquiry={ENQUIRY}
+                finder={
+                    <DesignFinder
+                        whatsapp={waLink(ENQUIRY)}
+                        designs={sections.flatMap((s) =>
+                            s.designs.map((d) => ({
+                                name: d.name,
+                                names: [d.name, d.slug, d.alsoKnownAs || []].flat(),
+                                href: d.href,
+                                image: d.image,
+                                count: d.count,
+                            }))
+                        )}
+                    />
+                }
+            >
+                <section className="on-dark surface-dark py-12 sm:py-16">
+                    <div className="max-w-7xl mx-auto px-4 grid gap-8 lg:grid-cols-[2fr_3fr] lg:gap-16">
+                        <div>
+                            <h2 className="section-title text-white">
+                                Where will <span className="text-accent">your panel go?</span>
+                            </h2>
+                            <p className="mt-4 text-white/75">
+                                The pictures above show the design, not a finished job. Tell us the place and
+                                the opening size, and we confirm the metal, finish and price before cutting.
+                            </p>
+                        </div>
+                        <ul className="list-none divide-y divide-white/15 p-0">
+                            {PLACES.map(({ place, how, link, href }) => (
+                                <li key={place} className="grid gap-x-6 gap-y-1 py-4 first:pt-0 sm:grid-cols-[10rem_1fr_auto] sm:items-baseline">
+                                    <span className="font-heading text-lg font-bold text-white">{place}</span>
+                                    <span className="text-white/75">{how}</span>
+                                    <Link href={href} className="inline-flex items-center gap-1.5 py-1 font-semibold text-accent hover:underline">
+                                        {link} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                </section>
+            </GodDesignIndex>
         </>
     )
 }

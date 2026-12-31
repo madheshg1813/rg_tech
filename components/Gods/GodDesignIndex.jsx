@@ -24,7 +24,16 @@ export const waLink = (what = 'laser cut deity panel designs') =>
         `Hi RG Tech, I am looking for ${what}. Please share the catalogue, sizes and pricing.`
     )}`
 
-function Section({ section, shaded }) {
+/* Two rows once a swipe row would run past six tiles, so twenty deities are
+ * ten swipes and not twenty. */
+const swipeRow = (count) =>
+    `grid grid-flow-col ${count > 6 ? 'grid-rows-2' : ''} auto-cols-[42%] snap-x snap-mandatory overflow-x-auto no-scrollbar ` +
+    '-mx-4 px-4 scroll-px-4 gap-3 pb-2 sm:grid-flow-row sm:grid-rows-none sm:auto-cols-auto sm:grid-cols-3 sm:gap-5 ' +
+    'sm:mx-0 sm:px-0 sm:pb-0 sm:overflow-visible lg:grid-cols-5'
+
+/* `hub` is /designs/gods, which lists everything: smaller tiles and swipe rows
+ * on phones. The faith pages keep their full grid. */
+function Section({ section, shaded, hub }) {
     return (
         <section
             data-faith={section.faith}
@@ -41,12 +50,12 @@ function Section({ section, shaded }) {
                     </p>
                 </div>
 
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+                <div className={hub ? swipeRow(section.designs.length) : 'grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6'}>
                     {section.designs.map((d) => (
                         <Link
                             key={d.slug}
                             href={d.href}
-                            className="framed-soft group bg-white overflow-hidden flex flex-col transition-all hover:shadow-2xl hover:-translate-y-1"
+                            className="framed-soft group bg-white overflow-hidden flex flex-col transition-all hover:shadow-2xl hover:-translate-y-1 min-w-0 snap-start"
                         >
                             <div className="relative aspect-[4/3] bg-surface-2 overflow-hidden">
                                 {d.image && (
@@ -60,8 +69,8 @@ function Section({ section, shaded }) {
                                     />
                                 )}
                             </div>
-                            <div className="p-4 sm:p-5 border-t border-line flex-1 flex flex-col">
-                                <h3 className="card-title text-fg leading-snug">{d.name}</h3>
+                            <div className={`${hub ? 'p-3 sm:p-4' : 'p-4 sm:p-5'} border-t border-line flex-1 flex flex-col`}>
+                                <h3 className="card-title max-sm:text-[0.9375rem] text-fg leading-snug [overflow-wrap:anywhere]">{d.name}</h3>
                                 <p className="text-xs sm:text-sm text-fg-muted mt-1">
                                     {d.count} design{d.count === 1 ? '' : 's'}
                                 </p>
@@ -77,14 +86,14 @@ function Section({ section, shaded }) {
     )
 }
 
-export default function GodDesignIndex({ title, accent, lead, sections, faiths, activeFaith = 'all', enquiry, children }) {
+export default function GodDesignIndex({ title, accent, lead, sections, faiths, activeFaith = 'all', enquiry, finder, hub = false, children }) {
     /*
      * Shading alternates across the sections that are actually rendered. Each
      * faith tab is its own page now, so `sections` is already the filtered set
      * and the alternation is always correct.
      */
     const rendered = sections.map((section, i) => (
-        <Section key={section.group} section={section} shaded={i % 2 === 1} />
+        <Section key={section.group} section={section} shaded={i % 2 === 1} hub={hub} />
     ))
 
     return (
@@ -100,6 +109,8 @@ export default function GodDesignIndex({ title, accent, lead, sections, faiths, 
                     <p className="section-lead text-base sm:text-[1.0625rem] mt-5 sm:mt-7 max-w-[60ch] mx-auto">
                         {lead}
                     </p>
+
+                    {finder}
 
                     <div className="flex justify-center gap-2.5 sm:gap-4 mt-6 sm:mt-9">
                         <a
@@ -123,12 +134,13 @@ export default function GodDesignIndex({ title, accent, lead, sections, faiths, 
                     </div>
                 </div>
 
-                {children}
+                {!hub && children}
             </section>
 
             {/* ── The galleries ────────────────────────────────────────── */}
             <FaithFilter faiths={faiths} active={activeFaith} />
             {rendered}
+            {hub && children}
 
             {/* ── Closing ask ──────────────────────────────────────────── */}
             <section className="py-12 sm:py-16">

@@ -81,7 +81,9 @@ const STAGE_MEDIA = {
         alt: 'Dial caliper used to check a dimension on a finished metal part',
     },
     '06': {
-        src: cld('/works/rg-work-53.jpg', { width: 900 }),
+        // Shot with the camera sideways. The image loader replaces the first
+        // transform segment, so the rotation goes in a second one it keeps.
+        src: cld('/works/metal-safety-doors/rg-work-53.jpg', { dpr: false }).replace(/\/v\d+\//, '/a_270$&'),
         alt: 'Laser-cut window grill with floral panels, packed and ready for dispatch',
     },
 }
