@@ -1,0 +1,48 @@
+name: Update live blog posts
+
+# No schedule. Runs only when a change to content/updates.mjs reaches main,
+# or when someone starts it by hand.
+on:
+  push:
+    branches: [main]
+    paths: ['content/updates.mjs']
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Show what would change without writing'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+# Shared with the publish job so the two never write at the same time.
+concurrency:
+  group: publish-blog
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Update posts
+        env:
+          NEXT_PUBLIC_SANITY_PROJECT_ID: ${{ secrets.SANITY_PROJECT_ID }}
+          NEXT_PUBLIC_SANITY_DATASET: ${{ secrets.SANITY_DATASET }}
+          SANITY_API_TOKEN: ${{ secrets.SANITY_API_TOKEN }}
+        run: node scripts/update-posts.mjs ${{ inputs.dry_run && '--dry-run' || '' }}
+      - name: Keep the old versions
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: post-backups
+          path: post-backups/
+          if-no-files-found: ignore
+          retention-days: 90

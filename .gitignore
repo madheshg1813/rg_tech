@@ -44,3 +44,4 @@ publish-summary.json
 # Source drops that were processed into public/ — the compressed output is what
 # ships, not the original archives.
 *.zip
+post-backups/
