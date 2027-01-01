@@ -41,7 +41,11 @@ const ServiceClient = ({ content: baseContent, city, cityName, cityIndex, pathNa
      * `overrides` replaces shared fields of the same name (heroDesc,
      * capabilityDesc, capabilitiesList, processSteps) on the pillar only.
      */
-    const pillar = !place && baseContent.pillarOnly ? baseContent.pillarOnly : null
+    // An area page with its own copy (lib/areaPages.js) uses the same fields.
+    const own = baseContent.areaView || null
+    const pillar = own || (!place && baseContent.pillarOnly ? baseContent.pillarOnly : null)
+    // Own copy is written for one place, so it must not have names swapped in.
+    const localize = own ? (text) => text : localizeText
     const content = pillar?.overrides ? { ...baseContent, ...pillar.overrides } : baseContent
     const Icon = IconMap[content.mainIcon] || Settings;
     // h2 > h3 with no skipped level. Opt-in per pillar, so pages already
@@ -68,7 +72,7 @@ const ServiceClient = ({ content: baseContent, city, cityName, cityIndex, pathNa
     const displayHeroImage =
         content.landingImage || (place ? pool[cityIndex % pool.length] : content.heroImage)
     const heroRatio = content.landingImage ? (content.landingRatio || 4 / 3) : 4 / 3
-    const displaySecondaryImage = place
+    const displaySecondaryImage = place && !own
         ? pool[(cityIndex + 1) % pool.length]
         : (pillar?.secondaryImage || content.secondaryImage)
     const displayTitle = cityName
@@ -76,7 +80,7 @@ const ServiceClient = ({ content: baseContent, city, cityName, cityIndex, pathNa
         : city && !city.isPrimary
             ? `${content.name} in ${city.name}`
             : content.title
-    const displaySeoParagraph = place
+    const displaySeoParagraph = place && !own
         ? localizeText(content.seoParagraph, place, cityIndex)
         : (pillar?.seoParagraph || content.seoParagraph)
     const displayWhyCards = pillar?.whyCards || content.whyCards.slice(0, 2)
@@ -115,7 +119,7 @@ const ServiceClient = ({ content: baseContent, city, cityName, cityIndex, pathNa
                                 <span className="text-accent">{displayTitle.includes(' in ') ? `in ${displayTitle.split(' in ')[1]}` : ''}</span>
                             </h1>
                             <p className="section-lead mb-9 max-w-[50ch]">
-                                {localizeText(content.heroDesc, place, cityIndex)}
+                                {localize(content.heroDesc, place, cityIndex)}
                             </p>
                             {/* WhatsApp leads: it is the channel that actually
                                 gets answered, so it is the filled button and it
@@ -140,7 +144,7 @@ const ServiceClient = ({ content: baseContent, city, cityName, cityIndex, pathNa
                                 {!pillar && <span className="hidden sm:block w-px h-8 bg-line" aria-hidden="true" />}
                                 {pillar ? (
                                     <span className="flex items-center gap-x-6 whitespace-nowrap">
-                                        {HERO_CREDENTIALS.map((c) => (
+                                        {(pillar.credentials || HERO_CREDENTIALS).map((c) => (
                                             <span key={c} className="meta-label text-fg-subtle">{c}</span>
                                         ))}
                                     </span>
@@ -339,7 +343,7 @@ const ServiceClient = ({ content: baseContent, city, cityName, cityIndex, pathNa
                                         <div key={i} className={`${compact ? 'p-4 sm:p-7' : 'p-8'} rounded-2xl sm:rounded-3xl bg-surface-2 border border-line hover:shadow-xl transition-all`}>
                                             <WIcon className={`w-8 h-8 text-accent ${compact ? 'mb-3 sm:mb-6' : 'mb-6'}`} />
                                             <CardTag className="card-title text-fg mb-3">{card.title}</CardTag>
-                                            <p className="text-sm text-fg-muted font-medium leading-relaxed">{localizeText(card.desc, cityName, cityIndex)}</p>
+                                            <p className="text-sm text-fg-muted font-medium leading-relaxed">{localize(card.desc, cityName, cityIndex)}</p>
                                         </div>
                                     )
                                 })}
@@ -440,7 +444,7 @@ const ServiceClient = ({ content: baseContent, city, cityName, cityIndex, pathNa
                                         <span className="text-accent">{pillar?.capabilityHeading?.title[1] || 'Capabilities'}</span>
                                     </SectionTag>
                                 </div>
-                                <p className="section-lead text-white/50 max-w-sm">{localizeText(content.capabilityDesc, cityName, cityIndex)}</p>
+                                <p className="section-lead text-white/50 max-w-sm">{localize(content.capabilityDesc, cityName, cityIndex)}</p>
                             </div>
                             <div className={`grid ${compact ? 'grid-cols-2 max-md:gap-x-4 max-md:gap-y-6 ' : ''}md:grid-cols-2 ${pillar && (pillar.capabilitiesList || content.capabilitiesList).length === 4 ? '' : 'lg:grid-cols-3 '}gap-y-10 gap-x-16`}>
                                 {(pillar?.capabilitiesList || content.capabilitiesList).map((item, i) => (
@@ -478,8 +482,8 @@ const ServiceClient = ({ content: baseContent, city, cityName, cityIndex, pathNa
                                 <div className="absolute -top-6 left-6 sm:left-10 w-14 h-14 bg-ink-2 rounded-2xl flex items-center justify-center text-white font-bold text-xl shadow-lg border-4 border-white">
                                     {s.step}
                                 </div>
-                                <CardTag className="card-title text-fg mt-4 mb-3">{localizeText(s.title, cityName, cityIndex)}</CardTag>
-                                <p className="text-sm text-fg-muted leading-relaxed font-medium opacity-80">{localizeText(s.desc, cityName, cityIndex)}</p>
+                                <CardTag className="card-title text-fg mt-4 mb-3">{localize(s.title, cityName, cityIndex)}</CardTag>
+                                <p className="text-sm text-fg-muted leading-relaxed font-medium opacity-80">{localize(s.desc, cityName, cityIndex)}</p>
                             </div>
                         ))}
                     </div>
@@ -531,7 +535,7 @@ const ServiceClient = ({ content: baseContent, city, cityName, cityIndex, pathNa
             />
 
             {/* Google Business Profile */}
-            <GoogleBusinessCard cityName={place} />
+            <GoogleBusinessCard cityName={cityName} region={city?.name} />
 
             {/* Call to Action */}
             <section className="section on-dark surface-dark relative overflow-hidden">
