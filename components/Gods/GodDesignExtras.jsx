@@ -98,7 +98,7 @@ export function RealWork({ work }) {
                                     alt={photo.alt}
                                     fill
                                     fetchPriority="low"
-                                    sizes={work.photos.length === 4 ? '(min-width: 1024px) 25vw, 58vw' : '58vw'}
+                                    sizes={photo.closeUp ? '(min-width: 1024px) 56vw, 130vw' : '(min-width: 1024px) 25vw, 58vw'}
                                     className="object-cover"
                                 />
                             </div>
