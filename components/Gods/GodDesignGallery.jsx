@@ -13,6 +13,7 @@ import { headlinePlaces } from '@/lib/godDesignCopy'
 import { getGod, getFaith } from '@/lib/gods'
 import { CITIES, serviceUrl } from '@/lib/cities'
 import { IMAGES } from '@/content/lib/images.mjs'
+import { DesignGuide, RealWork } from '@/components/Gods/GodDesignExtras'
 
 const WA = '916380736439'
 
@@ -120,7 +121,7 @@ function waLink(design, image, index) {
  * open whichever copy is in front of them, and a screen reader is read the
  * seven real buttons once rather than announcing the strip four times over.
  */
-function Panel({ design, item, index, onOpen, className = '', sizes, decorative = false }) {
+function Panel({ design, item, index, onOpen, className = '', sizes, decorative = false, priority = false }) {
     const Media = decorative ? 'div' : 'button'
     const mediaProps = decorative
         ? { role: 'presentation' }
@@ -152,6 +153,12 @@ function Panel({ design, item, index, onOpen, className = '', sizes, decorative 
                     alt={godImageAlt(design, item, index + 1)}
                     fill
                     sizes={sizes}
+                    priority={priority}
+                    // The rest wait for the first one. 70 halves the file and
+                    // looks the same at this size; full size opens at the
+                    // site's normal quality.
+                    fetchPriority={priority ? 'high' : 'low'}
+                    quality={70}
                     className="object-contain transition-transform duration-700 group-hover:scale-105"
                 />
                 <span className="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-ink/75 backdrop-blur-sm">
@@ -214,8 +221,14 @@ export default function GodDesignGallery({ design }) {
     // card there, ignoring the width below it. Left in, every card stayed at
     // whatever width the first layout happened to settle on.
     const MARQUEE_CARD = 'w-[260px] lg:w-[320px] xl:w-[360px] 2xl:w-[400px] min-w-0'
-    const MARQUEE_SIZES =
-        '(min-width: 1536px) 400px, (min-width: 1280px) 360px, (min-width: 1024px) 320px, 260px'
+    /*
+     * One `sizes` for the phone strip and the marquee. Both lists are in the
+     * HTML, and with the same value the browser picks the same file for each,
+     * so the first panel can be loaded early without fetching it twice.
+     * 34vh is the picture's real width on a phone: the box is 56svh tall.
+     */
+    const PANEL_SIZES =
+        '(min-width: 1536px) 400px, (min-width: 1280px) 360px, (min-width: 1024px) 320px, (min-width: 640px) 260px, min(92vw, 34vh)'
 
     const [lightboxIndex, setLightboxIndex] = useState(null)
     const isOpen = lightboxIndex !== null
@@ -500,7 +513,7 @@ export default function GodDesignGallery({ design }) {
                         thing a page selling hand-checked work wants.
                     */}
                     <h1 className="display-title max-sm:text-[1.625rem] max-sm:leading-[1.15] text-fg text-balance mt-4 sm:mt-7">
-                        {design.name} Laser Cutting Designs -{' '}
+                        {design.heading || `${design.name} Laser Cutting Designs`}{'\u00a0'}-{' '}
                         <span className="text-accent">{places}</span>
                     </h1>
 
@@ -582,10 +595,9 @@ export default function GodDesignGallery({ design }) {
                              * and the marquee below render every panel, and
                              * whichever one the breakpoint hides has no layout
                              * box, so its images never intersect and never
-                             * download. That is also why neither carries
-                             * `priority`: a preload emitted for the variant
-                             * that is not on screen fetches the wrong srcset
-                             * candidate on every load.
+                             * download. The first panel is the exception: it is
+                             * the page's main picture, so both lists load it
+                             * early (see PANEL_SIZES).
                              */}
                             <div
                                 ref={scrollerRef}
@@ -600,7 +612,8 @@ export default function GodDesignGallery({ design }) {
                                         item={item}
                                         index={i}
                                         onOpen={setLightboxIndex}
-                                        sizes="100vw"
+                                        sizes={PANEL_SIZES}
+                                        priority={i === 0}
                                         className="w-full min-w-0 shrink-0 snap-start"
                                     />
                                 ))}
@@ -664,7 +677,8 @@ export default function GodDesignGallery({ design }) {
                                     item={item}
                                     index={i}
                                     onOpen={setLightboxIndex}
-                                    sizes={MARQUEE_SIZES}
+                                    sizes={PANEL_SIZES}
+                                    priority={i === 0}
                                     className={`${MARQUEE_CARD} shrink-0 mx-2.5`}
                                 />
                             ))}
@@ -676,7 +690,7 @@ export default function GodDesignGallery({ design }) {
                                         item={item}
                                         index={i}
                                         onOpen={setLightboxIndex}
-                                        sizes={MARQUEE_SIZES}
+                                        sizes={PANEL_SIZES}
                                         className={`${MARQUEE_CARD} shrink-0 mx-2.5`}
                                         decorative
                                     />
@@ -717,6 +731,9 @@ export default function GodDesignGallery({ design }) {
                     )}
                 </div>
             </section>
+
+            {design.guide && <DesignGuide design={design} onOpen={setLightboxIndex} />}
+            {design.work && <RealWork work={design.work} />}
 
             {/* ── Custom work: the process, then the ask ──────────────────── */}
             <section className="py-12 sm:py-16 md:py-24 bg-surface-2 border-y border-line">
@@ -765,21 +782,26 @@ export default function GodDesignGallery({ design }) {
                     </ol>
 
                     {/* Where these are used - four cards across, not a bullet
-                        list down one side. */}
-                    <h3 className="card-title text-fg mt-12 sm:mt-14 mb-4 sm:mb-5">
-                        Where these are used
-                    </h3>
-                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
-                        {uses.map((use) => (
-                            <div key={use.label} className="framed-soft bg-white p-4 sm:p-5">
-                                <use.icon className="w-5 h-5 text-accent mb-3" />
-                                <p className="card-title text-fg leading-snug">{use.label}</p>
-                                <p className="text-xs sm:text-sm text-fg-muted mt-1 leading-snug">
-                                    {use.detail}
-                                </p>
+                        list down one side. Pages with a guide above already
+                        answer this, design by design. */}
+                    {!design.guide && (
+                        <>
+                            <h3 className="card-title text-fg mt-12 sm:mt-14 mb-4 sm:mb-5">
+                                Where these are used
+                            </h3>
+                            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+                                {uses.map((use) => (
+                                    <div key={use.label} className="framed-soft bg-white p-4 sm:p-5">
+                                        <use.icon className="w-5 h-5 text-accent mb-3" />
+                                        <p className="card-title text-fg leading-snug">{use.label}</p>
+                                        <p className="text-xs sm:text-sm text-fg-muted mt-1 leading-snug">
+                                            {use.detail}
+                                        </p>
+                                    </div>
+                                ))}
                             </div>
-                        ))}
-                    </div>
+                        </>
+                    )}
 
                     {/* The ask, as a full-width band. It was a sticky card in a
                         half-width column, which is what left the dead space

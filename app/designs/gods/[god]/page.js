@@ -31,7 +31,7 @@ export async function generateMetadata({ params }) {
     // No brand suffix - app/layout.js applies the "%s | RG Tech Engineering
     // Works" template. Adding one here double-brands the tab and pushes the
     // title past Google's display limit.
-    const title = `${design.name} Laser Cutting Designs`
+    const title = design.title || `${design.name} Laser Cutting Designs`
     // Hand-written entries have no metaDescription and fall back to the blurb,
     // which is what Ganesh did before generated galleries existed.
     const description = design.metaDescription || design.blurb
