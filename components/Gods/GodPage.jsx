@@ -245,7 +245,7 @@ export default function GodPage({ god, city }) {
                 </div>
             </section>
 
-            <GoogleBusinessCard cityName={city.name} />
+            <GoogleBusinessCard region={city.name} />
 
             {/* ── Closing CTA ──────────────────────────────────────────────── */}
             <section className="section on-dark surface-dark relative overflow-hidden">

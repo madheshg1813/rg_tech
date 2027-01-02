@@ -18,9 +18,10 @@ import JustdialBadge from '@/components/JustdialBadge'
  * file and has to be edited by hand if it moves.
  *
  * @param {string} [cityName] locality, used only to make the copy specific
+ * @param {string} [region]   the city the locality is in
  */
-export default function GoogleBusinessCard({ cityName }) {
-    const where = cityName ? `${cityName}, Chennai` : 'Chennai'
+export default function GoogleBusinessCard({ cityName, region = 'Chennai' }) {
+    const where = cityName && cityName !== region ? `${cityName}, ${region}` : region
 
     return (
         <section className="py-16 bg-surface-2 border-t border-line">
