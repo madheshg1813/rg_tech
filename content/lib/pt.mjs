@@ -85,6 +85,11 @@ export const IMAGES = {
     sheet2: `${IMG}/v1785177070/rg-tech/gallery/sheet-metal-laser-cutting/sm_03`,
     panel: `${IMG}/v1785176986/rg-tech/gallery/decorative-metal-panels/rg-tech-catelog-vol-02_page-0054`,
     gate: `${IMG}/v1785177073/rg-tech/gallery/steel-gates/rg-tech-catelog-vol-4_page-0120`,
+    // RG Tech's own work, cropped to a landscape shape. The crop sits in a
+    // second segment because the image loader replaces the first one.
+    patternOnBed: `${IMG}/c_limit,w_1600/c_fill,g_center,h_455,w_780/v1787764629/rg-tech/works/rg-work-06`,
+    jaliScreen: `${IMG}/c_limit,w_1600/c_fill,g_center,h_700,w_1200/v1787764633/rg-tech/works/rg-work-30`,
+    jaliGate: `${IMG}/c_limit,w_1600/c_fill,g_center,h_700,w_1200/v1787764634/rg-tech/works/rg-work-38`,
 }
 
 export const AUTHOR_ID = 'author.madhesh-g'
